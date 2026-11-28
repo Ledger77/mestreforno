@@ -24,7 +24,7 @@
   }
 
   /* Para cima, em décimos: 3,01 km aparece como 3,1 km, coerente com
-     a faixa "3–4 km" (o teto é inclusivo e a faixa usa o km cheio). */
+     a faixa "3–4 km" (o limite da faixa é inclusivo e usa o km cheio). */
   function kmArredondado(km) {
     var n = Number(km) || 0;
     return Math.ceil(n * 10 - 1e-6) / 10;

@@ -535,7 +535,7 @@
   font-size: 1.05rem;
 }
 
-/* Entrega: localização atual, cálculo, resultado, faixa, veículo e teto. */
+/* Entrega: localização atual, cálculo, resultado, faixa, veículo e total. */
 .checkout__geo {
   margin: 0 0 1.1rem;
   padding: 0.9rem 1rem 0.2rem;
@@ -719,15 +719,6 @@
   margin-top: 0.5rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--fio-200);
-}
-
-.checkout__teto {
-  margin: 0 0 0.75rem;
-  padding: 0.75rem 0.9rem;
-  border-radius: 12px;
-  background: var(--papel-100);
-  font-size: var(--fs-small);
-  font-weight: 700;
 }
 
 .checkout__atribuicao {

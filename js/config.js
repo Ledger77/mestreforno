@@ -26,7 +26,7 @@ const SITE = {
   Endereço da casa, mostrado no checkout na retirada e, no
   delivery, como o ponto de onde a entrega sai. A entrega é
   feita por aplicativo, com entregador parceiro; a taxa
-  estimada sai de ENTREGA (mais abaixo). Este endereço não
+  de entrega sai de ENTREGA (mais abaixo). Este endereço não
   entra na mensagem do WhatsApp.
   maps: link do Google Maps para o ponto (abre em nova aba).
         Usa o nº 140 / CEP 69035-540 de propósito: no Maps, o
@@ -86,12 +86,12 @@ const PAGAMENTO = {
   Com o valor 16: até 16 salgados ou 2 pizzas ainda vão de
   moto; 3 pizzas (24) ou 1 cento (20) vão só de carro.
 
-  faixas: uma por km, em ordem crescente. ateKm é o TETO
+  faixas: uma por km, em ordem crescente. ateKm é o LIMITE
   INCLUSIVO da faixa (3,0 km cai em "2–3 km"; 3,01 km em
   "3–4 km"). A última faixa usa Infinity.
-  moto e carro estão em CENTAVOS (1290 = R$ 12,90) e são o
-  valor MÁXIMO mostrado ao cliente: se o entregador parceiro
-  cobrar menos, o cliente paga o valor real, nunca mais.
+  moto e carro estão em CENTAVOS (1290 = R$ 12,90) e são a
+  taxa FIXA daquela faixa, mostrada ao cliente como o valor
+  da entrega (não é teto nem estimativa).
   Valores da planilha taxa_entrega_mestreforno_v5.xlsx
   (aba "Taxa sugerida"; base: cotações do aplicativo parceiro, nível
   Normal/Regular). O nome do aplicativo não aparece no site.

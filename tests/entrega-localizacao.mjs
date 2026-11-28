@@ -107,9 +107,9 @@ const browser = await chromium.launch({ channel: "chrome" });
     const e = ENTREGA.faixas;
     return e[0].moto === 890 && e[2].moto === 1200 && e[5].carro === 1790 && e[10].moto === 2890 && e[10].carro === 3390 && e[10].ateKm === Infinity && ENTREGA.origem.lat === -3.1054946 && ENTREGA.origem.lon === -60.0586411 && ENTREGA.LIMITE_VOLUME_MOTO === 16;
   });
-  ok("origem, limite moto e tetos", okVals);
+  ok("origem, limite moto e faixas", okVals);
   const fx = await page.evaluate(() => ["0.4","1","1.01","6.2","10","10.01"].map(k => EntregaServico.faixaPorKm(Number(k)).id));
-  ok("faixaPorKm teto inclusivo", fx.join(",") === "ate-1,ate-1,1-2,6-7,9-10,acima-10", fx.join(","));
+  ok("faixaPorKm limite inclusivo", fx.join(",") === "ate-1,ate-1,1-2,6-7,9-10,acima-10", fx.join(","));
   await ctx.close();
 }
 
@@ -158,7 +158,9 @@ for (const [vw, vh] of [[360, 800], [390, 844], [412, 915], [1280, 800]]) {
       return { msg, blocked: btn?.classList.contains("is-bloqueado") };
     });
     ok(`${vw} ${ponto.nome}: WA liberado`, !r.blocked && /Coxinha/.test(r.msg), r.msg.slice(0, 180));
-    ok(`${vw} ${ponto.nome}: msg tem taxa e não tem Pix/99`, temValor(r.msg, ponto.moto) && /Taxa estimada/.test(r.msg) && !/pix/i.test(r.msg) && !/99/.test(r.msg) && !/Lalamove/i.test(r.msg), r.msg.replace(/\n/g, " | "));
+    ok(`${vw} ${ponto.nome}: msg tem Entrega, Total e não tem Pix/99`, temValor(r.msg, ponto.moto) && /^Entrega \(/m.test(r.msg) && /^Total: /m.test(r.msg) && !/estimad/i.test(r.msg) && !/teto|valor máximo|máximo/i.test(r.msg) && !/pix/i.test(r.msg) && !/99/.test(r.msg) && !/Lalamove/i.test(r.msg), r.msg.replace(/\n/g, " | "));
+    const ui = await page.locator("[data-bloco='delivery'] [data-checkout-totais]").innerText();
+    ok(`${vw} ${ponto.nome}: checkout com subtotal, entrega e total a pagar`, /Subtotal dos produtos/.test(ui) && /Entrega \(/.test(ui) && /Total a pagar/.test(ui) && !/estimad/i.test(ui) && !/teto|valor máximo/i.test(ui), ui.replace(/\n/g, " | "));
     const link = `https://www.google.com/maps/search/?api=1&query=${ponto.latitude.toFixed(6)},${ponto.longitude.toFixed(6)}`;
     ok(`${vw} ${ponto.nome}: link Maps com coordenadas`, r.msg.includes(link), r.msg.match(/https:\/\/www\.google\.com\/maps[^\s]+/));
     const ov = await medirOverflow(page);
