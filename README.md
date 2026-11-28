@@ -57,10 +57,26 @@ Os itens e os preços do cardápio nesta versão são exemplos fictícios, só p
 
 ## Pedido, retirada e entrega
 
-Com JavaScript, o visitante monta o pedido no cardápio (vários itens e quantidades), abre a lista do pedido para ajustar ou remover itens, escolhe retirada ou entrega e abre o WhatsApp com a mensagem pronta. A mensagem não pede Pix e não traz taxa. O pagamento é somente Pix, combinado no WhatsApp. A taxa de entrega também é combinada pelo WhatsApp. A entrega é feita por aplicativo, como a 99 Entrega.
+Com JavaScript, o visitante monta o pedido no cardápio (vários itens e quantidades), abre a lista do pedido para ajustar ou remover itens, escolhe retirada ou entrega e abre o WhatsApp com a mensagem pronta. A mensagem não menciona Pix. O pagamento é somente Pix, combinado no WhatsApp. A entrega é feita por aplicativo, com entregador parceiro.
 
 O endereço da casa fica em `js/config.js` (`RETIRADA`). No delivery, o cliente informa rua, número, bairro e referência, e o checkout também mostra de onde a entrega sai (esse endereço da casa não entra na mensagem do WhatsApp). Em retirada e entrega há um campo opcional de observação; se preenchido, entra na mensagem como `Observação: …`. O carrinho vale por cerca de 2 horas na mesma visita e é limpo depois de enviar para o WhatsApp; uma visita nova começa vazia. Fora do horário a loja fica marcada como fechada, mas o pedido continua liberado e vai no WhatsApp como encomenda. Os horários ficam em `js/config.js` (`HORARIOS`); enquanto `exemplo` for verdadeiro, o site avisa que são horários de exemplo.
+
+## Teste da taxa de entrega e da localização
+
+`tests/entrega-localizacao.mjs` cobre as 11 faixas, a localização atual (perto da casa, Teatro Amazonas e Aeroporto, em 360/390/412/1280), a permissão negada com fallback para digitar, o carro obrigatório em pedido grande e a ausência de overflow horizontal. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/entrega-localizacao.mjs` (precisa do Playwright e do Chrome).
 
 ## Teste de largura no celular
 
 `tests/overflow-mobile.mjs` abre a página em telas de 320 a 768 px (Chrome Android e Samsung Internet emulados), com o carrinho vazio, com 3 itens e com o checkout aberto, e falha se a página ficar mais larga que a tela (`scrollWidth > clientWidth`). Uso: `MF_URL=http://127.0.0.1:8765/ node tests/overflow-mobile.mjs` (precisa do Playwright e do Chrome).
+
+## Taxa de entrega
+
+Na opção Entrega, o cliente digita o endereço e toca em **Calcular entrega**, ou toca em **Usar minha localização atual**. O cálculo fica em `js/entrega.js` (`EntregaServico`):
+
+- Endereço digitado: busca em cascata no Nominatim e no Photon (só no recorte urbano de Manaus), com confirmação do bairro e escolha quando a rua existe em mais de um.
+- Localização atual: só é pedida no clique do botão. O ponto passa pela geocodificação reversa (Nominatim, com Photon de reserva) para preencher rua e bairro; número e referência ficam com o cliente. A taxa usa as coordenadas do aparelho. Nada é guardado (nem no navegador), e a mensagem leva um link do Google Maps com o ponto.
+- Distância: rota do OSRM a partir de `ENTREGA.origem`. Se a rota falhar, linha reta × `fatorLinhaReta`.
+
+As faixas ficam em **`js/config.js`**, em `ENTREGA.faixas`: uma por km, limite inclusivo (`ateKm`), valores de moto e carro **em centavos** (`1290` = R$ 12,90). Os valores vêm da planilha `taxa_entrega_mestreforno_v5.xlsx` e são a taxa fixa da entrega. A lista “Se o mapa não achar, escolha a faixa” do checkout é montada a partir dessa tabela, então basta editar o config.
+
+No checkout e na mensagem do WhatsApp aparecem o subtotal dos produtos, a entrega (moto ou carro, com a faixa) e o total a pagar. Na retirada não há taxa: o total é o subtotal. Pedidos com volume acima de `ENTREGA.LIMITE_VOLUME_MOTO` (16; salgado = 1, pizza = 8, cento = 20) vão só de carro. Se o mapa falhar, o cliente escolhe a faixa à mão ou segue e a taxa é confirmada no WhatsApp; o envio nunca fica preso ao cálculo, e nenhum valor de entrega é inventado.
