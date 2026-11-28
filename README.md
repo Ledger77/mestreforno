@@ -61,6 +61,10 @@ Com JavaScript, o visitante monta o pedido no cardápio (vários itens e quantid
 
 O endereço da casa fica em `js/config.js` (`RETIRADA`). No delivery, o cliente informa rua, número, bairro e referência, e o checkout também mostra de onde a entrega sai (esse endereço da casa não entra na mensagem do WhatsApp). Em retirada e entrega há um campo opcional de observação; se preenchido, entra na mensagem como `Observação: …`. O carrinho vale por cerca de 2 horas na mesma visita e é limpo depois de enviar para o WhatsApp; uma visita nova começa vazia. Fora do horário a loja fica marcada como fechada, mas o pedido continua liberado e vai no WhatsApp como encomenda. Os horários ficam em `js/config.js` (`HORARIOS`); enquanto `exemplo` for verdadeiro, o site avisa que são horários de exemplo.
 
+## Teste dos campos obrigatórios
+
+`tests/campos-obrigatorios.mjs` confere o asterisco nos campos exigidos (retirada: primeiro nome; entrega: primeiro nome, rua, número e bairro), a legenda «* Campos obrigatórios», o aviso «Falta preencher: …» na barra do checkout quando o envio está bloqueado, e o foco no primeiro campo faltante ao tocar no botão. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/campos-obrigatorios.mjs`.
+
 ## Teste da taxa de entrega e da localização
 
 `tests/entrega-localizacao.mjs` cobre as 11 faixas, a localização atual (perto da casa, Teatro Amazonas e Aeroporto, em 360/390/412/1280), a permissão negada com fallback para digitar, o carro obrigatório em pedido grande e a ausência de overflow horizontal. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/entrega-localizacao.mjs` (precisa do Playwright e do Chrome).

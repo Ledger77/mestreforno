@@ -778,10 +778,11 @@
 
       <div data-checkout-passo="dados" hidden>
         <div data-bloco="retirada" hidden>
-          <label class="campo" for="nome-retirada">Primeiro nome</label>
+          <p class="checkout__legenda-obrigatorios"><span class="obrigatorio" aria-hidden="true">*</span> Campos obrigatórios</p>
+          <label class="campo" for="nome-retirada">Primeiro nome <span class="obrigatorio" aria-hidden="true">*</span></label>
           <p class="checkout__ajuda" id="ajuda-nome-retirada">Só o primeiro nome, ex.: João</p>
-          <input type="text" id="nome-retirada" name="nome-retirada" autocomplete="given-name" maxlength="40" aria-describedby="ajuda-nome-retirada">
-          <p class="erro" data-erro-nome-retirada role="alert" hidden></p>
+          <input type="text" id="nome-retirada" name="nome-retirada" autocomplete="given-name" maxlength="40" aria-required="true" aria-describedby="ajuda-nome-retirada erro-nome-retirada">
+          <p class="erro" id="erro-nome-retirada" data-erro-nome-retirada role="alert" hidden></p>
           <div class="checkout__endereco">
             <p><strong>Onde retirar</strong></p>
             <p data-endereco-retirada></p>
@@ -792,16 +793,20 @@
           <div class="checkout__totais" data-checkout-totais></div>
           <p class="checkout__nota" data-pagamento-texto>Pagamento: somente Pix, combinado no WhatsApp.</p>
           <div class="checkout__acoes">
-            <button type="button" class="btn btn--ghost-ink" data-checkout-voltar="receber">Voltar</button>
-            <button type="button" class="btn btn--yellow" data-checkout-wa>Enviar no WhatsApp<span class="sr-only"> (abre em nova aba)</span></button>
+            <p class="checkout__faltando" id="faltando-retirada" data-checkout-faltando role="status" aria-live="polite" hidden></p>
+            <div class="checkout__acoes-botoes">
+              <button type="button" class="btn btn--ghost-ink" data-checkout-voltar="receber">Voltar</button>
+              <button type="button" class="btn btn--yellow" data-checkout-wa aria-describedby="faltando-retirada">Enviar no WhatsApp<span class="sr-only"> (abre em nova aba)</span></button>
+            </div>
           </div>
         </div>
 
         <div data-bloco="delivery" hidden>
-          <label class="campo" for="nome-delivery">Primeiro nome</label>
+          <p class="checkout__legenda-obrigatorios"><span class="obrigatorio" aria-hidden="true">*</span> Campos obrigatórios</p>
+          <label class="campo" for="nome-delivery">Primeiro nome <span class="obrigatorio" aria-hidden="true">*</span></label>
           <p class="checkout__ajuda" id="ajuda-nome-delivery">Só o primeiro nome, ex.: João</p>
-          <input type="text" id="nome-delivery" name="nome-delivery" autocomplete="given-name" maxlength="40" aria-describedby="ajuda-nome-delivery">
-          <p class="erro" data-erro-nome-delivery role="alert" hidden></p>
+          <input type="text" id="nome-delivery" name="nome-delivery" autocomplete="given-name" maxlength="40" aria-required="true" aria-describedby="ajuda-nome-delivery erro-nome-delivery">
+          <p class="erro" id="erro-nome-delivery" data-erro-nome-delivery role="alert" hidden></p>
 
           <div class="checkout__endereco checkout__endereco--origem">
             <p><strong>De onde a entrega sai</strong></p>
@@ -823,16 +828,19 @@
 
             <div class="checkout__linha">
               <div>
-                <label class="campo" for="end-rua">Rua</label>
-                <input type="text" id="end-rua" name="rua" autocomplete="address-line1" maxlength="80">
+                <label class="campo" for="end-rua">Rua <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <input type="text" id="end-rua" name="rua" autocomplete="address-line1" maxlength="80" aria-required="true" aria-describedby="erro-end-rua">
+                <p class="erro" id="erro-end-rua" data-erro-end-rua role="alert" hidden></p>
               </div>
               <div>
-                <label class="campo" for="end-numero">Número</label>
-                <input type="text" id="end-numero" name="numero" autocomplete="off" maxlength="20">
+                <label class="campo" for="end-numero">Número <span class="obrigatorio" aria-hidden="true">*</span></label>
+                <input type="text" id="end-numero" name="numero" autocomplete="off" maxlength="20" aria-required="true" aria-describedby="erro-end-numero">
+                <p class="erro" id="erro-end-numero" data-erro-end-numero role="alert" hidden></p>
               </div>
             </div>
-            <label class="campo" for="end-bairro">Bairro</label>
-            <input type="text" id="end-bairro" name="bairro" autocomplete="address-level3" maxlength="60">
+            <label class="campo" for="end-bairro">Bairro <span class="obrigatorio" aria-hidden="true">*</span></label>
+            <input type="text" id="end-bairro" name="bairro" autocomplete="address-level3" maxlength="60" aria-required="true" aria-describedby="erro-end-bairro">
+            <p class="erro" id="erro-end-bairro" data-erro-end-bairro role="alert" hidden></p>
             <label class="campo" for="end-referencia">Referência (opcional)</label>
             <input type="text" id="end-referencia" name="referencia" maxlength="120" placeholder="Ex.: portão azul, perto da praça">
             <p class="erro" data-erro-endereco role="alert" hidden></p>
@@ -872,8 +880,11 @@
           <p class="checkout__atribuicao">Busca de endereço e rota: dados do OpenStreetMap (Nominatim, Photon e OSRM).</p>
 
           <div class="checkout__acoes">
-            <button type="button" class="btn btn--ghost-ink" data-checkout-voltar="receber">Voltar</button>
-            <button type="button" class="btn btn--yellow" data-checkout-wa>Enviar no WhatsApp<span class="sr-only"> (abre em nova aba)</span></button>
+            <p class="checkout__faltando" id="faltando-delivery" data-checkout-faltando role="status" aria-live="polite" hidden></p>
+            <div class="checkout__acoes-botoes">
+              <button type="button" class="btn btn--ghost-ink" data-checkout-voltar="receber">Voltar</button>
+              <button type="button" class="btn btn--yellow" data-checkout-wa aria-describedby="faltando-delivery">Enviar no WhatsApp<span class="sr-only"> (abre em nova aba)</span></button>
+            </div>
           </div>
         </div>
       </div>
