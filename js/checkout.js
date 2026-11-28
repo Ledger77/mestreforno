@@ -153,10 +153,36 @@
   }
 
   function rolarAte(el) {
-    if (!el || typeof el.scrollIntoView !== "function") return;
+    if (!el) return;
+    var movimento = reduzMovimento() ? "auto" : "smooth";
+    var painel = el.closest(".checkout__panel");
+    if (!painel) {
+      try {
+        if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "center", behavior: movimento });
+      } catch (e) {}
+      return;
+    }
+    var bloco = el.closest("[data-bloco], [data-checkout-passo]");
+    var acoes = bloco && bloco.querySelector(".checkout__acoes");
+    var folgaBase = ((acoes && acoes.getBoundingClientRect().height) || 80) + 16;
+    var erro = el.getAttribute("aria-describedby");
+    var extra = 0;
+    if (erro) {
+      erro.split(/\s+/).forEach(function (id) {
+        var no = id && document.getElementById(id);
+        if (no && !no.hidden) extra = Math.max(extra, no.getBoundingClientRect().height + 8);
+      });
+    }
+    var er = el.getBoundingClientRect();
+    var pr = painel.getBoundingClientRect();
+    var altura = er.height + extra;
+    var visivel = Math.max(80, pr.height - folgaBase - 12);
+    var alvo = painel.scrollTop + (er.top - pr.top) - Math.max(12, (visivel - altura) / 2);
     try {
-      el.scrollIntoView({ block: "center", behavior: reduzMovimento() ? "auto" : "smooth" });
-    } catch (e) {}
+      painel.scrollTo({ top: Math.max(0, alvo), behavior: movimento });
+    } catch (e) {
+      painel.scrollTop = Math.max(0, alvo);
+    }
   }
 
   function textoRetirada() {
@@ -484,15 +510,107 @@
   }
 
   function podeFinalizar() {
-    if (!linhasPedido(pedidoAtual(), mapaItens()).linhas.length) return false;
-    if (estado.modo === "retirada") return validarPrimeiroNome(estado.nome).ok;
-    if (estado.modo === "delivery") {
-      return (
-        validarPrimeiroNome(estado.nome).ok &&
-        Boolean(estado.rua.trim() && estado.numero.trim() && estado.bairro.trim())
-      );
+    return pendencias().length === 0 && linhasPedido(pedidoAtual(), mapaItens()).linhas.length > 0;
+  }
+
+  function camposObrigatorios() {
+    if (estado.modo === "retirada") {
+      return [
+        { id: "nome-retirada", rotulo: "Primeiro nome", tipo: "nome", erroSel: "[data-erro-nome-retirada]" },
+      ];
     }
-    return false;
+    if (estado.modo === "delivery") {
+      return [
+        { id: "nome-delivery", rotulo: "Primeiro nome", tipo: "nome", erroSel: "[data-erro-nome-delivery]" },
+        { id: "end-rua", rotulo: "Rua", tipo: "texto", erroSel: "[data-erro-end-rua]", vazio: "Preencha a rua." },
+        { id: "end-numero", rotulo: "Número", tipo: "texto", erroSel: "[data-erro-end-numero]", vazio: "Preencha o número." },
+        { id: "end-bairro", rotulo: "Bairro", tipo: "texto", erroSel: "[data-erro-end-bairro]", vazio: "Preencha o bairro." },
+      ];
+    }
+    return [];
+  }
+
+  function pendencias() {
+    var lista = [];
+    if (!linhasPedido(pedidoAtual(), mapaItens()).linhas.length) return lista;
+    camposObrigatorios().forEach(function (c) {
+      if (c.tipo === "nome") {
+        var v = validarPrimeiroNome(estado.nome);
+        if (!v.ok) {
+          lista.push({
+            campo: c,
+            motivo: String(estado.nome || "").trim() ? "corrigir" : "preencher",
+            erro: v.erro,
+          });
+        }
+      } else {
+        var el = $("#" + c.id);
+        var val = el ? String(el.value || "").trim() : "";
+        if (!val) lista.push({ campo: c, motivo: "preencher", erro: c.vazio });
+      }
+    });
+    return lista;
+  }
+
+  function juntarLista(itens) {
+    if (!itens.length) return "";
+    if (itens.length === 1) return itens[0];
+    if (itens.length === 2) return itens[0] + " e " + itens[1];
+    return itens.slice(0, -1).join(", ") + " e " + itens[itens.length - 1];
+  }
+
+  function textoPendencias(lista) {
+    var preencher = [];
+    var corrigir = [];
+    lista.forEach(function (p) {
+      if (p.motivo === "corrigir") corrigir.push(p.campo.rotulo);
+      else preencher.push(p.campo.rotulo);
+    });
+    var partes = [];
+    if (corrigir.length) partes.push("Falta corrigir: " + juntarLista(corrigir));
+    if (preencher.length) partes.push("Falta preencher: " + juntarLista(preencher));
+    return partes.join(". ");
+  }
+
+  function marcarCampo(el, invalido, erroSel, msg) {
+    if (el) {
+      el.classList.toggle("is-invalido", !!invalido);
+      el.setAttribute("aria-invalid", invalido ? "true" : "false");
+    }
+    if (erroSel) setErro($(erroSel), invalido ? msg || "" : "");
+  }
+
+  function destacarPendencias() {
+    var lista = pendencias();
+    lista.forEach(function (p) {
+      marcarCampo($("#" + p.campo.id), true, p.campo.erroSel, p.erro);
+    });
+    var primeiro = lista[0] && $("#" + lista[0].campo.id);
+    if (primeiro) {
+      try {
+        if (typeof primeiro.focus === "function") primeiro.focus({ preventScroll: true });
+      } catch (e) {
+        try { primeiro.focus(); } catch (e2) {}
+      }
+      rolarAte(primeiro);
+    }
+    return lista;
+  }
+
+  function atualizarAvisoFaltando() {
+    var lista = pendencias();
+    var texto = textoPendencias(lista);
+    $$("[data-bloco]").forEach(function (bloco) {
+      var aviso = bloco.querySelector("[data-checkout-faltando]");
+      if (!aviso) return;
+      if (bloco.getAttribute("data-bloco") !== estado.modo) {
+        aviso.hidden = true;
+        aviso.textContent = "";
+        return;
+      }
+      aviso.textContent = texto;
+      aviso.hidden = !texto;
+    });
   }
 
   function atualizarLinkWhatsApp() {
@@ -514,6 +632,7 @@
       }
       el.removeAttribute("aria-disabled");
     });
+    atualizarAvisoFaltando();
     return ok;
   }
 
@@ -914,7 +1033,10 @@
       var vazio = !String(valor || "").trim();
       setErro($(erroSel), v.ok || vazio ? "" : v.erro);
       var campo = erroSel.indexOf("retirada") >= 0 ? $("#nome-retirada") : $("#nome-delivery");
-      if (campo) campo.setAttribute("aria-invalid", v.ok || vazio ? "false" : "true");
+      if (campo) {
+        campo.setAttribute("aria-invalid", v.ok || vazio ? "false" : "true");
+        campo.classList.toggle("is-invalido", !(v.ok || vazio));
+      }
       atualizarLinkWhatsApp();
     }
     if (nomeRet) {
@@ -936,6 +1058,9 @@
       el.addEventListener("input", function () {
         estado[campo] = el.value;
         setErro($("[data-erro-endereco]"), "");
+        if (campo === "rua" || campo === "numero" || campo === "bairro") {
+          marcarCampo(el, false, "[data-erro-end-" + campo + "]", "");
+        }
         // Pela localização atual, a taxa usa o ponto do aparelho: completar
         // número, referência ou corrigir a rua não desfaz o cálculo.
         // Pela busca do endereço, mudar o texto pede um novo cálculo.
@@ -1118,26 +1243,8 @@
           return;
         }
         ev.preventDefault();
-        var nomeSel = estado.modo === "retirada" ? "[data-erro-nome-retirada]" : "[data-erro-nome-delivery]";
-        var v = validarPrimeiroNome(estado.nome);
-        if (!v.ok) setErro($(nomeSel), v.erro || "Digite o primeiro nome.");
-        if (estado.modo === "delivery") {
-          var endErro = $("[data-erro-endereco]");
-          if (!estado.rua.trim() || !estado.numero.trim() || !estado.bairro.trim()) {
-            setErro(endErro, "Preencha rua, número e bairro.");
-          }
-        }
-        var invalido = null;
-        if (estado.modo === "retirada") invalido = $("#nome-retirada");
-        else if (!v.ok) invalido = $("#nome-delivery");
-        else if (!$("#end-rua").value.trim()) invalido = $("#end-rua");
-        else if (!$("#end-numero").value.trim()) invalido = $("#end-numero");
-        else if (!$("#end-bairro").value.trim()) invalido = $("#end-bairro");
-        if (invalido) {
-          try {
-            invalido.focus();
-          } catch (e) {}
-        }
+        destacarPendencias();
+        atualizarAvisoFaltando();
       });
     });
 
@@ -1185,6 +1292,8 @@
     MF.fecharCheckout = fechar;
     MF.montarMensagemCheckout = montarMensagem;
     MF.urlWhatsApp = urlWhatsApp;
+    MF.pendenciasCheckout = pendencias;
+    MF.textoPendenciasCheckout = textoPendencias;
     MF.calcularEntrega = calcularEntrega;
     MF.usarLocalizacaoAtual = usarLocalizacao;
     MF.estadoEntrega = function () {
