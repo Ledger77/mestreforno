@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Salgados e pizzas frescos em Manaus, feitos em família. Peça pelo WhatsApp. A entrega é feita por aplicativo, como a 99 Entrega.">
+  <meta name="description" content="Salgados e pizzas frescos em Manaus, feitos em família. Peça pelo WhatsApp. Levamos por aplicativo, com entregador parceiro.">
   <meta name="theme-color" content="#000000">
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-title" content="Mestre Forno">
@@ -64,7 +64,7 @@
     "@context": "https://schema.org",
     "@type": "FoodEstablishment",
     "name": "Mestre Forno",
-    "description": "Salgados e pizzas em Manaus, feitos em família. Pedidos pelo WhatsApp. Entrega em toda Manaus pela 99 Entrega.",
+    "description": "Salgados e pizzas em Manaus, feitos em família. Pedidos pelo WhatsApp. Entrega em toda Manaus por aplicativo, com entregador parceiro.",
     "servesCuisine": ["Salgados", "Pizzas"],
     "url": "https://ledger77.github.io/mestreforno/",
     "image": "https://ledger77.github.io/mestreforno/assets/og-1200x630.jpg",
@@ -584,7 +584,8 @@
         <div class="info-grid">
           <article class="panel">
             <h3>Entrega</h3>
-            <p>Levamos para toda Manaus, por aplicativo, como a 99 Entrega. No pedido você informa o endereço. A taxa de entrega é combinada pelo WhatsApp.</p>
+            <p>Levamos para toda Manaus, por aplicativo, com entregador parceiro. No pedido você informa o endereço (ou usa a localização atual) e vê a taxa estimada, por distância. Pedidos grandes vão de carro, porque não cabem na bag da moto.</p>
+            <p>A taxa mostrada é o valor máximo: se o entregador parceiro cobrar menos, você paga o valor real. Você nunca paga mais do que esse teto.</p>
           </article>
           <article class="panel">
             <h3>Horário</h3>
@@ -689,7 +690,7 @@
     <div class="wrap footer__grid">
       <div class="footer__marca">
         <img class="footer__logo" src="assets/mestreforno_horizontal_transparente.svg" width="292" height="48" alt="Mestre Forno" decoding="async">
-        <p class="footer__tag">Salgados e pizzas em Manaus/AM. A taxa de entrega é combinada pelo WhatsApp. A entrega é feita por aplicativo, como a 99 Entrega.</p>
+        <p class="footer__tag">Salgados e pizzas em Manaus/AM. Levamos por aplicativo, com entregador parceiro. A taxa estimada aparece no pedido e é o valor máximo.</p>
       </div>
       <nav class="footer__col" aria-labelledby="rodape-pedido">
         <h2 class="footer__titulo" id="rodape-pedido">Pedido</h2>
@@ -766,7 +767,7 @@
           </label>
           <label class="checkout__opcao">
             <input type="radio" name="modo-receber" value="delivery">
-            <span><strong>Entrega</strong><br>Levamos por aplicativo, como a 99 Entrega.</span>
+            <span><strong>Entrega</strong><br>Levamos por aplicativo, com entregador parceiro. Você vê a taxa estimada antes de enviar.</span>
           </label>
         </fieldset>
         <p class="erro" data-erro-modo role="alert" hidden></p>
@@ -812,6 +813,15 @@
           <fieldset class="checkout__destino">
             <legend>Coloque o endereço de entrega</legend>
             <p class="checkout__ajuda">O local onde você vai receber o pedido.</p>
+
+            <div class="checkout__geo">
+              <button type="button" class="btn btn--ghost-ink checkout__geo-btn" data-usar-localizacao aria-describedby="geo-privacidade">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                <span data-geo-rotulo>Usar minha localização atual</span>
+              </button>
+              <p class="checkout__ajuda checkout__geo-privacidade" id="geo-privacidade">Usada só nesta visita, para achar rua e bairro, calcular a entrega e pôr o link do mapa na mensagem. Não fica guardada em servidor (não temos cadastro); o ponto só passa pelos mapas abertos do OpenStreetMap. Se preferir, digite o endereço.</p>
+            </div>
+
             <div class="checkout__linha">
               <div>
                 <label class="campo" for="end-rua">Rua</label>
@@ -827,13 +837,41 @@
             <label class="campo" for="end-referencia">Referência (opcional)</label>
             <input type="text" id="end-referencia" name="referencia" maxlength="120" placeholder="Ex.: portão azul, perto da praça">
             <p class="erro" data-erro-endereco role="alert" hidden></p>
+
+            <div class="checkout__calcular">
+              <button type="button" class="btn btn--ghost-ink" data-calcular-entrega>Calcular entrega</button>
+            </div>
+            <p class="checkout__geo-status" data-geo-status role="status" aria-live="polite" hidden></p>
+            <div class="checkout__resultado" data-geo-resultado hidden></div>
+          </fieldset>
+
+          <label class="campo" for="faixa-manual">Se o mapa não achar, escolha a faixa</label>
+          <select class="checkout__select" id="faixa-manual" name="faixa-manual" aria-describedby="erro-faixa">
+            <option value="">Usar a faixa calculada</option>
+          </select>
+          <p class="erro" id="erro-faixa" data-erro-faixa role="alert" hidden></p>
+
+          <fieldset class="checkout__veiculo">
+            <legend>Como enviar</legend>
+            <p class="checkout__ajuda" data-aviso-moto>Pedidos grandes vão de carro, porque não cabem na bag da moto.</p>
+            <div class="checkout__veiculos">
+              <label class="checkout__opcao">
+                <input type="radio" name="veiculo" id="veiculo-moto" value="moto">
+                <span><strong>Moto</strong> <span class="checkout__preco-veiculo" data-preco-veiculo="moto" hidden></span></span>
+              </label>
+              <label class="checkout__opcao">
+                <input type="radio" name="veiculo" id="veiculo-carro" value="carro">
+                <span><strong>Carro</strong> <span class="checkout__preco-veiculo" data-preco-veiculo="carro" hidden></span></span>
+              </label>
+            </div>
           </fieldset>
 
           <label class="campo" for="obs-delivery">Observação (opcional)</label>
           <textarea id="obs-delivery" name="observacao" data-observacao rows="3" maxlength="200" placeholder="Ex.: sem cebola, entregar depois das 18h"></textarea>
           <div class="checkout__totais" data-checkout-totais></div>
-          <p class="checkout__nota">A taxa de entrega é combinada pelo WhatsApp. A entrega é feita por aplicativo, como a 99 Entrega.</p>
+          <p class="checkout__teto" data-taxa-teto>A taxa mostrada é o valor máximo. Se o entregador parceiro cobrar menos, você paga o valor real. Você nunca paga mais do que este teto.</p>
           <p class="checkout__nota" data-pagamento-texto>Pagamento: somente Pix, combinado no WhatsApp.</p>
+          <p class="checkout__atribuicao">Busca de endereço e rota: dados do OpenStreetMap (Nominatim, Photon e OSRM).</p>
 
           <div class="checkout__acoes">
             <button type="button" class="btn btn--ghost-ink" data-checkout-voltar="receber">Voltar</button>
@@ -847,6 +885,7 @@
   <script src="js/config.js" defer></script>
   <script src="js/cardapio.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/entrega.js" defer></script>
   <script src="js/checkout.js" defer></script>
   <script src="js/busca.js" defer></script>
   <script src="js/horario.js" defer></script>

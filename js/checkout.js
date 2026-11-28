@@ -1,8 +1,13 @@
 /*
   Checkout: resumo do pedido (com +/− e remover), retirada ou
-  entrega, e mensagem do WhatsApp. Não pede Pix. A taxa de
-  entrega é combinada no WhatsApp. Sem JavaScript, a página
-  segue com o link genérico do WhatsApp.
+  entrega, e mensagem do WhatsApp. Não pede Pix.
+  Entrega: o cliente digita o endereço e toca em "Calcular
+  entrega", ou usa a localização atual do aparelho (só no clique).
+  A distância vira uma faixa (js/config.js, ENTREGA.faixas) e a
+  taxa estimada é o valor MÁXIMO. Se o mapa falhar, dá para
+  escolher a faixa à mão ou seguir e combinar no WhatsApp.
+  A localização não é guardada (nem no navegador).
+  Sem JavaScript, a página segue com o link genérico do WhatsApp.
 */
 (function () {
   "use strict";
@@ -16,9 +21,22 @@
     bairro: "",
     referencia: "",
     observacao: "",
+    resultados: [],
+    escolhido: null,
+    distancia: null,
+    faixa: null,
+    faixaManual: false,
+    veiculo: "",
+    veiculoManual: false,
+    geoFalhou: false,
   };
 
   var ultimoFoco = null;
+  var calcSeq = 0;
+
+  function servico() {
+    return typeof window.EntregaServico !== "undefined" ? window.EntregaServico : null;
+  }
 
   function $(sel, raiz) {
     return (raiz || document).querySelector(sel);
@@ -117,6 +135,27 @@
 
   function pedidoAtual() {
     return window.MF && typeof MF.lerPedido === "function" ? MF.lerPedido() : {};
+  }
+
+  function volumeAtual() {
+    var srv = servico();
+    return srv ? srv.volumeDoPedido(pedidoAtual(), mapaItens()) : 0;
+  }
+
+  function motoOk() {
+    var srv = servico();
+    return srv ? srv.motoPermitida(volumeAtual()) : true;
+  }
+
+  function reduzMovimento() {
+    return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function rolarAte(el) {
+    if (!el || typeof el.scrollIntoView !== "function") return;
+    try {
+      el.scrollIntoView({ block: "center", behavior: reduzMovimento() ? "auto" : "smooth" });
+    } catch (e) {}
   }
 
   function textoRetirada() {
@@ -241,8 +280,86 @@
       el.target = "_blank";
       el.rel = "noopener noreferrer";
     });
+    atualizarVeiculo();
     atualizarTotais();
     atualizarLinkWhatsApp();
+  }
+
+  function rotuloFaixa(faixa) {
+    var r = String((faixa && faixa.rotulo) || "");
+    return r.charAt(0).toUpperCase() + r.slice(1);
+  }
+
+  /* A lista da faixa manual sai de ENTREGA.faixas (fonte única). */
+  function preencherFaixaManual() {
+    var sel = $("#faixa-manual");
+    if (!sel || typeof ENTREGA === "undefined" || !ENTREGA || !ENTREGA.faixas) return;
+    var atual = sel.value;
+    sel.innerHTML = "";
+    var vazio = document.createElement("option");
+    vazio.value = "";
+    vazio.textContent = "Usar a faixa calculada";
+    sel.appendChild(vazio);
+    ENTREGA.faixas.forEach(function (f) {
+      var op = document.createElement("option");
+      op.value = f.id;
+      op.textContent =
+        rotuloFaixa(f) + " — moto " + formatarReais(f.moto) + " · carro " + formatarReais(f.carro);
+      sel.appendChild(op);
+    });
+    sel.value = atual;
+  }
+
+  function atualizarVeiculo() {
+    var ok = motoOk();
+    var radioMoto = $("#veiculo-moto");
+    var radioCarro = $("#veiculo-carro");
+    var aviso = $("[data-aviso-moto]");
+    if (!estado.veiculo) estado.veiculo = ok ? "moto" : "carro";
+    if (!ok && estado.veiculo === "moto") estado.veiculo = "carro";
+    // Pedido voltou a caber na moto e o carro não foi escolhido à mão.
+    if (ok && estado.veiculo === "carro" && !estado.veiculoManual) estado.veiculo = "moto";
+    if (radioMoto) {
+      radioMoto.disabled = !ok;
+      radioMoto.checked = estado.veiculo === "moto";
+      var rotMoto = radioMoto.closest && radioMoto.closest(".checkout__opcao");
+      if (rotMoto) rotMoto.classList.toggle("is-indisponivel", !ok);
+    }
+    if (radioCarro) radioCarro.checked = estado.veiculo === "carro";
+    if (aviso) {
+      aviso.classList.toggle("checkout__aviso", !ok);
+      aviso.classList.toggle("checkout__ajuda", ok);
+      aviso.textContent = ok
+        ? "Pedidos grandes vão de carro, porque não cabem na bag da moto. O seu pode ir de moto ou de carro."
+        : "Este pedido não cabe na bag da moto, então vai de carro.";
+    }
+    $$("[data-preco-veiculo]").forEach(function (el) {
+      var tipo = el.getAttribute("data-preco-veiculo");
+      el.textContent = estado.faixa ? "até " + formatarReais(estado.faixa[tipo]) : "";
+      el.hidden = !estado.faixa;
+    });
+  }
+
+  function taxaCentavos() {
+    if (estado.modo !== "delivery" || !estado.faixa || !estado.veiculo) return null;
+    var v = estado.veiculo === "carro" ? estado.faixa.carro : estado.faixa.moto;
+    return typeof v === "number" ? v : null;
+  }
+
+  /* Ponto com lat/lon que pode ir como link do mapa na mensagem:
+     a localização atual, ou um endereço achado no nível da rua. */
+  function pontoDoMapa() {
+    var d = estado.escolhido;
+    if (estado.modo !== "delivery" || !d || !isFinite(d.lat) || !isFinite(d.lon)) return null;
+    if (d.precisao === "localizacao" || d.precisao === "rua") return d;
+    return null;
+  }
+
+  function linkDoPonto(ponto) {
+    var srv = servico();
+    if (!ponto) return "";
+    if (srv && srv.linkMapa) return srv.linkMapa(ponto);
+    return "https://www.google.com/maps/search/?api=1&query=" + Number(ponto.lat).toFixed(6) + "," + Number(ponto.lon).toFixed(6);
   }
 
   function atualizarTotais() {
@@ -250,10 +367,55 @@
     var dados = linhasPedido(pedidoAtual(), itens);
     var boxes = $$("[data-checkout-totais]");
     if (!boxes.length) return;
-    var html = "<p>Subtotal: <strong>" + formatarReais(dados.subtotal) + "</strong></p>";
-    boxes.forEach(function (box) {
-      box.innerHTML = html;
-    });
+    function preencher(html) {
+      boxes.forEach(function (box) {
+        box.innerHTML = html;
+      });
+    }
+    if (estado.modo !== "delivery") {
+      preencher("<p>Subtotal: <strong>" + formatarReais(dados.subtotal) + "</strong></p>");
+      return;
+    }
+    var srv = servico();
+    var partes = ["<p>Subtotal: <strong>" + formatarReais(dados.subtotal) + "</strong></p>"];
+    if (estado.distancia && srv) {
+      partes.push(
+        "<p>Distância: <strong>" + escapar(srv.textoDistancia(estado.distancia)) + "</strong></p>"
+      );
+    }
+    if (estado.faixa) {
+      partes.push(
+        "<p>Faixa: <strong>" +
+          escapar(rotuloFaixa(estado.faixa)) +
+          "</strong>" +
+          (estado.faixaManual ? " (escolhida à mão)" : "") +
+          "</p>"
+      );
+    }
+    var taxa = taxaCentavos();
+    if (taxa != null) {
+      partes.push(
+        "<p>Taxa estimada (valor máximo, " +
+          (estado.veiculo === "carro" ? "carro" : "moto") +
+          "): <strong data-taxa-entrega>" +
+          formatarReais(taxa) +
+          "</strong></p>"
+      );
+      partes.push(
+        "<p class='checkout__total-final'>Total estimado: <strong>" +
+          formatarReais(dados.subtotal + taxa) +
+          "</strong></p>"
+      );
+    } else if (estado.geoFalhou) {
+      partes.push(
+        "<p class='checkout__nota'>Não localizamos o ponto no mapa. Escolha a faixa à mão ou siga e combine a taxa no WhatsApp.</p>"
+      );
+    } else {
+      partes.push(
+        "<p class='checkout__nota'>Calcule a entrega para ver a taxa estimada, ou siga e combine a taxa no WhatsApp.</p>"
+      );
+    }
+    preencher(partes.join(""));
   }
 
   function montarMensagem() {
@@ -273,6 +435,12 @@
         .join(", ");
       if (end) linhas.push("Endereço: " + end);
       if (estado.referencia.trim()) linhas.push("Referência: " + estado.referencia.trim());
+      var ponto = pontoDoMapa();
+      if (ponto) {
+        linhas.push(
+          (ponto.precisao === "localizacao" ? "Localização atual no mapa: " : "Ponto no mapa: ") + linkDoPonto(ponto)
+        );
+      }
     }
     if (estado.observacao && estado.observacao.trim()) {
       linhas.push("Observação: " + estado.observacao.trim());
@@ -285,6 +453,21 @@
     });
     linhas.push("");
     linhas.push("Subtotal: " + formatarReaisMsg(dados.subtotal));
+    if (estado.modo === "delivery") {
+      var srv = servico();
+      var taxa = taxaCentavos();
+      if (estado.distancia && srv) linhas.push("Distância: " + srv.textoDistancia(estado.distancia));
+      if (estado.faixa) {
+        linhas.push("Faixa: " + estado.faixa.rotulo + (estado.faixaManual ? " (escolhida à mão)" : ""));
+      }
+      if (estado.veiculo) linhas.push("Veículo: " + (estado.veiculo === "carro" ? "carro" : "moto"));
+      if (taxa != null) {
+        linhas.push("Taxa estimada (valor máximo): " + formatarReaisMsg(taxa));
+        linhas.push("Total estimado: " + formatarReaisMsg(dados.subtotal + taxa));
+      } else {
+        linhas.push("Taxa de entrega: a combinar no WhatsApp.");
+      }
+    }
     return linhas.join("\n");
   }
 
@@ -364,12 +547,350 @@
   }
 
   function depoisDeEnviarWhatsApp() {
+    // A localização não fica guardada depois do envio.
+    if (estado.escolhido && estado.escolhido.precisao === "localizacao") limparCalculo();
     estado.observacao = "";
     $$("[data-observacao]").forEach(function (el) {
       el.value = "";
     });
     if (window.MF && typeof MF.limparPedido === "function") MF.limparPedido();
     fechar();
+  }
+
+  /* ---------- Taxa de entrega: busca pelo endereço ---------- */
+
+  function setStatus(texto, tom) {
+    var st = $("[data-geo-status]");
+    if (!st) return;
+    st.hidden = !texto;
+    st.textContent = texto || "";
+    if (tom) st.setAttribute("data-tom", tom);
+    else st.removeAttribute("data-tom");
+  }
+
+  function limparResultado() {
+    var box = $("[data-geo-resultado]");
+    if (box) {
+      box.hidden = true;
+      box.innerHTML = "";
+    }
+  }
+
+  function limparCalculo() {
+    calcSeq += 1;
+    estado.resultados = [];
+    estado.escolhido = null;
+    estado.distancia = null;
+    estado.geoFalhou = false;
+    if (!estado.faixaManual) estado.faixa = null;
+    limparResultado();
+    setStatus("");
+  }
+
+  function mostrarResultados(lista) {
+    var box = $("[data-geo-resultado]");
+    if (!box) return;
+    var srv = servico();
+    if (!lista.length) {
+      box.hidden = false;
+      box.innerHTML =
+        "<p class='checkout__resultado-texto'>Não encontramos esse endereço em Manaus. Confira os dados, escolha a faixa à mão ou siga e combine no WhatsApp.</p>";
+      return;
+    }
+    lista = lista.slice(0, 5);
+    estado.resultados = lista;
+    var intro = (lista[0] && lista[0].aviso) || "Encontramos este endereço. Confira se está certo:";
+    if (lista.length === 1) {
+      box.hidden = false;
+      box.innerHTML =
+        "<p class='checkout__resultado-texto'>" +
+        escapar(intro) +
+        "</p><p class='checkout__resultado-local'>" +
+        escapar(lista[0].rotulo || (srv && srv.rotuloDestino(lista[0])) || lista[0].label) +
+        "</p>";
+      return;
+    }
+    var opts = lista
+      .map(function (item, i) {
+        var texto = item.rotulo || (srv && srv.rotuloDestino(item)) || item.label;
+        return (
+          "<label class='checkout__opcao'><input type='radio' name='geo-escolha' value='" +
+          i +
+          "'" +
+          (i === 0 ? " checked" : "") +
+          "><span>" +
+          escapar(texto) +
+          "</span></label>"
+        );
+      })
+      .join("");
+    box.hidden = false;
+    box.innerHTML =
+      "<fieldset class='checkout__lista'><legend class='checkout__resultado-texto'>" +
+      escapar(intro) +
+      "</legend>" +
+      opts +
+      "</fieldset>";
+  }
+
+  function textoStatusDistancia(dist) {
+    var srv = servico();
+    return (
+      "Distância: " +
+      (srv ? srv.textoDistancia(dist) : "") +
+      ". Faixa: " +
+      (estado.faixa ? estado.faixa.rotulo : "—") +
+      "."
+    );
+  }
+
+  function aplicarDestino(dest, opcoes) {
+    var srv = servico();
+    var seq = opcoes && opcoes.seq != null ? opcoes.seq : ++calcSeq;
+    estado.escolhido = dest;
+    if (!(opcoes && opcoes.manterStatus)) setStatus("Calculando a distância…");
+    return srv.estimarDistancia(dest).then(function (dist) {
+      if (seq !== calcSeq) return;
+      estado.distancia = dist;
+      if (!estado.faixaManual) {
+        estado.faixa = srv.faixaPorKm(dist.km);
+      } else {
+        // A faixa escolhida à mão não pode ser menor que a calculada.
+        var calculada = srv.faixaPorKm(dist.km);
+        if (calculada && estado.faixa && estado.faixa.ateKm < calculada.ateKm) {
+          estado.faixa = calculada;
+          estado.faixaManual = false;
+          var sel = $("#faixa-manual");
+          if (sel) sel.value = "";
+        }
+      }
+      estado.geoFalhou = false;
+      setErro($("[data-erro-faixa]"), "");
+      atualizarVeiculo();
+      atualizarTotais();
+      atualizarLinkWhatsApp();
+      var prefixo = opcoes && opcoes.prefixoStatus ? opcoes.prefixoStatus + " " : "";
+      setStatus(prefixo + textoStatusDistancia(dist), "ok");
+      rolarAte($("[data-bloco='delivery'] [data-checkout-totais]") || $("[data-geo-status]"));
+    });
+  }
+
+  function calcularEntrega() {
+    var srv = servico();
+    var erro = $("[data-erro-endereco]");
+    setErro(erro, "");
+    var rua = estado.rua.trim();
+    var numero = estado.numero.trim();
+    var bairro = estado.bairro.trim();
+    if (!rua || !numero || !bairro) {
+      setErro(erro, "Preencha rua, número e bairro para calcular a entrega.");
+      var vazio = !rua ? $("#end-rua") : !numero ? $("#end-numero") : $("#end-bairro");
+      if (vazio) {
+        try {
+          vazio.focus();
+        } catch (e) {}
+      }
+      return;
+    }
+    if (!srv) {
+      estado.geoFalhou = true;
+      setStatus("Não deu para consultar o mapa agora. Escolha a faixa à mão ou siga e combine no WhatsApp.", "erro");
+      atualizarTotais();
+      return;
+    }
+    limparCalculo();
+    setStatus("Buscando o endereço em Manaus…");
+    var botao = $("[data-calcular-entrega]");
+    if (botao) botao.disabled = true;
+    var seq = calcSeq;
+    srv
+      .geocodificar({
+        rua: rua,
+        numero: numero,
+        bairro: bairro,
+        referencia: String(estado.referencia || "").trim(),
+      })
+      .then(function (lista) {
+        if (seq !== calcSeq) return;
+        estado.resultados = lista;
+        if (!lista.length) {
+          estado.geoFalhou = true;
+          estado.escolhido = null;
+          estado.distancia = null;
+          if (!estado.faixaManual) estado.faixa = null;
+          mostrarResultados([]);
+          setStatus("");
+          atualizarVeiculo();
+          atualizarTotais();
+          atualizarLinkWhatsApp();
+          return;
+        }
+        mostrarResultados(lista);
+        return aplicarDestino(lista[0], { seq: seq });
+      })
+      .catch(function () {
+        if (seq !== calcSeq) return;
+        estado.geoFalhou = true;
+        estado.escolhido = null;
+        estado.distancia = null;
+        limparResultado();
+        setStatus("Não deu para consultar o mapa agora. Escolha a faixa à mão ou siga e combine no WhatsApp.", "erro");
+        atualizarVeiculo();
+        atualizarTotais();
+        atualizarLinkWhatsApp();
+      })
+      .then(function () {
+        if (botao) botao.disabled = false;
+      });
+  }
+
+  /* ---------- Taxa de entrega: localização atual ---------- */
+
+  var GEO_TEXTOS = {
+    negado:
+      "Não recebemos permissão para usar a localização. Para usar este botão, permita o acesso à localização nas configurações do navegador. Se preferir, digite o endereço nos campos abaixo.",
+    indisponivel:
+      "Não foi possível obter a sua localização agora. Digite o endereço ou tente de novo.",
+    demorou:
+      "A localização demorou demais para chegar. Tente de novo ou digite o endereço.",
+    semSuporte:
+      "Este aparelho ou navegador não informa a localização. Digite o endereço nos campos abaixo.",
+    foraDeManaus:
+      "A localização recebida fica fora da área de Manaus que atendemos. Confira se o GPS está ligado ou digite o endereço de entrega.",
+  };
+
+  function botaoGeo() {
+    return $("[data-usar-localizacao]");
+  }
+
+  function geoOcupado(ocupado) {
+    var b = botaoGeo();
+    if (!b) return;
+    b.disabled = ocupado;
+    b.setAttribute("aria-busy", ocupado ? "true" : "false");
+    var rot = b.querySelector("[data-geo-rotulo]");
+    if (rot) rot.textContent = ocupado ? "Buscando sua localização…" : "Usar minha localização atual";
+  }
+
+  function geoErro(chave) {
+    geoOcupado(false);
+    setStatus(GEO_TEXTOS[chave] || GEO_TEXTOS.indisponivel, "erro");
+    rolarAte($("[data-geo-status]"));
+  }
+
+  function mostrarResultadoLocal(r) {
+    var box = $("[data-geo-resultado]");
+    if (!box) return;
+    box.hidden = false;
+    if (r) {
+      box.innerHTML =
+        "<p class='checkout__resultado-texto'>Endereço encontrado pela sua localização. Confira a rua e o bairro (dá para corrigir nos campos) e informe o número e a referência.</p>" +
+        "<p class='checkout__resultado-local'>" +
+        escapar(r.rotulo || r.label || "") +
+        (r.bairro ? "" : " (bairro não identificado)") +
+        "</p>" +
+        "<p class='checkout__ajuda'>A taxa usa o ponto da sua localização. Se a entrega for em outro endereço, digite-o e toque em Calcular entrega.</p>";
+    } else {
+      box.innerHTML =
+        "<p class='checkout__resultado-texto'>Recebemos a sua localização, mas não achamos o nome da rua. A taxa foi calculada pelo ponto. Complete rua, número e bairro nos campos.</p>" +
+        "<p class='checkout__ajuda'>Se a entrega for em outro endereço, digite-o e toque em Calcular entrega.</p>";
+    }
+  }
+
+  function preencherCampo(id, valor) {
+    var el = $("#end-" + id);
+    if (!el || !valor) return;
+    el.value = valor;
+    estado[id] = valor;
+  }
+
+  function aoReceberPosicao(pos) {
+    var srv = servico();
+    var lat = Number(pos && pos.coords && pos.coords.latitude);
+    var lon = Number(pos && pos.coords && pos.coords.longitude);
+    if (!isFinite(lat) || !isFinite(lon)) {
+      geoErro("indisponivel");
+      return;
+    }
+    if (!srv || !srv.dentroDeManaus(lat, lon)) {
+      if (!srv) {
+        geoErro("indisponivel");
+        return;
+      }
+      geoErro("foraDeManaus");
+      return;
+    }
+    limparCalculo();
+    var seq = calcSeq;
+    var ponto = {
+      lat: lat,
+      lon: lon,
+      precisao: "localizacao",
+      aproximado: false,
+      ruaEncontrada: "",
+      bairroEncontrado: "",
+      label: "",
+    };
+    estado.escolhido = ponto;
+    setStatus("Localização recebida. Buscando a rua e o bairro…");
+    srv
+      .reverso({ lat: lat, lon: lon })
+      .catch(function () {
+        return null;
+      })
+      .then(function (r) {
+        if (seq !== calcSeq) return;
+        if (r) {
+          preencherCampo("rua", r.rua);
+          preencherCampo("bairro", r.bairro);
+          ponto.ruaEncontrada = r.rua || "";
+          ponto.bairroEncontrado = r.bairro || "";
+          ponto.label = r.label || "";
+        }
+        setErro($("[data-erro-endereco]"), "");
+        mostrarResultadoLocal(r);
+        setStatus("Calculando a distância até a sua localização…");
+        return aplicarDestino(ponto, {
+          seq: seq,
+          manterStatus: true,
+          prefixoStatus: r ? "Localização usada." : "Localização usada, sem o nome da rua.",
+        }).then(function () {
+          if (seq !== calcSeq) return;
+          atualizarLinkWhatsApp();
+        });
+      })
+      .catch(function () {
+        if (seq !== calcSeq) return;
+        setStatus("Não deu para calcular a distância agora. Escolha a faixa à mão ou siga e combine no WhatsApp.", "erro");
+      })
+      .then(function () {
+        geoOcupado(false);
+      });
+  }
+
+  function usarLocalizacao() {
+    var geo = typeof navigator !== "undefined" && navigator.geolocation;
+    var seguro = window.isSecureContext !== false;
+    if (!geo || typeof geo.getCurrentPosition !== "function" || !seguro) {
+      geoErro("semSuporte");
+      return;
+    }
+    geoOcupado(true);
+    setStatus("Pedindo a sua localização ao navegador…");
+    try {
+      geo.getCurrentPosition(
+        aoReceberPosicao,
+        function (err) {
+          var code = err && err.code;
+          if (code === 1) geoErro("negado");
+          else if (code === 3) geoErro("demorou");
+          else geoErro("indisponivel");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    } catch (e) {
+      geoErro("semSuporte");
+    }
   }
 
   function ligarCampos() {
@@ -403,9 +924,85 @@
       el.addEventListener("input", function () {
         estado[campo] = el.value;
         setErro($("[data-erro-endereco]"), "");
+        // Pela localização atual, a taxa usa o ponto do aparelho: completar
+        // número, referência ou corrigir a rua não desfaz o cálculo.
+        // Pela busca do endereço, mudar o texto pede um novo cálculo.
+        var porLocal = estado.escolhido && estado.escolhido.precisao === "localizacao";
+        if (!porLocal && (estado.escolhido || estado.distancia || estado.geoFalhou || estado.resultados.length)) {
+          limparCalculo();
+          atualizarVeiculo();
+          atualizarTotais();
+        }
         atualizarLinkWhatsApp();
       });
     });
+
+    $$("input[name='veiculo']").forEach(function (el) {
+      el.addEventListener("change", function () {
+        if (el.value === "moto" && !motoOk()) {
+          estado.veiculo = "carro";
+        } else {
+          estado.veiculo = el.value;
+          estado.veiculoManual = true;
+        }
+        atualizarVeiculo();
+        atualizarTotais();
+        atualizarLinkWhatsApp();
+      });
+    });
+
+    var faixa = $("#faixa-manual");
+    if (faixa) {
+      faixa.addEventListener("change", function () {
+        var srv = servico();
+        var escolhida = srv ? srv.faixaPorId(faixa.value) : null;
+        var calculada = estado.distancia && srv ? srv.faixaPorKm(estado.distancia.km) : null;
+        var erroFaixa = $("[data-erro-faixa]");
+        if (!escolhida) {
+          estado.faixaManual = false;
+          estado.faixa = calculada;
+          setErro(erroFaixa, "");
+        } else if (calculada && escolhida.ateKm < calculada.ateKm) {
+          faixa.value = "";
+          estado.faixa = calculada;
+          estado.faixaManual = false;
+          setErro(
+            erroFaixa,
+            "A distância calculada é de " +
+              String(estado.distancia.kmExibido).replace(".", ",") +
+              " km. Escolha essa faixa ou uma maior."
+          );
+        } else {
+          estado.faixa = escolhida;
+          estado.faixaManual = true;
+          setErro(erroFaixa, "");
+        }
+        atualizarVeiculo();
+        atualizarTotais();
+        atualizarLinkWhatsApp();
+      });
+    }
+
+    var geoBox = $("[data-geo-resultado]");
+    if (geoBox) {
+      geoBox.addEventListener("change", function (ev) {
+        var alvo = ev.target;
+        if (!alvo || alvo.name !== "geo-escolha") return;
+        var item = estado.resultados[Number(alvo.value)];
+        if (item) {
+          estado.distancia = null;
+          atualizarTotais();
+          atualizarLinkWhatsApp();
+          aplicarDestino(item);
+        }
+      });
+    }
+
+    var calc = $("[data-calcular-entrega]");
+    if (calc) calc.addEventListener("click", calcularEntrega);
+
+    var geoBtn = botaoGeo();
+    if (geoBtn) geoBtn.addEventListener("click", usarLocalizacao);
 
     var obsCampos = $$("[data-observacao]");
     obsCampos.forEach(function (el) {
@@ -429,6 +1026,7 @@
     var d = dialogEl();
     if (!d) return;
 
+    preencherFaixaManual();
     ligarCampos();
 
     var lista = $("[data-checkout-itens]");
@@ -553,6 +1151,7 @@
           focoId = foco.getAttribute("data-mais") || foco.getAttribute("data-menos") || foco.getAttribute("data-remover") || "";
         }
         renderResumo();
+        atualizarVeiculo();
         atualizarTotais();
         atualizarLinkWhatsApp();
         if (!podeAbrir()) {
@@ -574,6 +1173,20 @@
     MF.fecharCheckout = fechar;
     MF.montarMensagemCheckout = montarMensagem;
     MF.urlWhatsApp = urlWhatsApp;
+    MF.calcularEntrega = calcularEntrega;
+    MF.usarLocalizacaoAtual = usarLocalizacao;
+    MF.estadoEntrega = function () {
+      return {
+        modo: estado.modo,
+        distancia: estado.distancia,
+        faixa: estado.faixa,
+        faixaManual: estado.faixaManual,
+        veiculo: estado.veiculo,
+        taxa: taxaCentavos(),
+        ponto: estado.escolhido ? { lat: estado.escolhido.lat, lon: estado.escolhido.lon, precisao: estado.escolhido.precisao } : null,
+        linkMapa: linkDoPonto(pontoDoMapa()),
+      };
+    };
   }
 
   if (document.readyState === "loading") {
