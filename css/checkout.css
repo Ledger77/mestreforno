@@ -888,3 +888,12 @@ html.checkout-aberto body {
 .js .cta-row [data-abre-checkout] {
   display: inline-flex;
 }
+
+
+.checkout__item-detalhe {
+  margin: 0.2rem 0 0;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--tinta-600);
+  overflow-wrap: anywhere;
+}

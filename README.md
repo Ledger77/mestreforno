@@ -1,6 +1,6 @@
 # Mestre Forno
 
-Site da Mestre Forno, salgados e pizzas em Manaus/AM. Página estática (`index.html`, CSS e um JavaScript pequeno), sem etapa de build, para o GitHub Pages servir da raiz do branch padrão.
+Site da Mestre Forno, mini pizzas em Manaus/AM. Página estática (`index.html`, CSS e um JavaScript pequeno), sem etapa de build, para o GitHub Pages servir da raiz do branch padrão.
 
 Os caminhos de imagem, CSS e JS são relativos. O endereço público de hoje é `https://ledger77.github.io/mestreforno/`. O domínio `mestreforno.com.br` entra depois, pelo [checklist de DNS e HTTPS](docs/checklist-dominio.md). Não há arquivo `CNAME` nesta fase.
 
@@ -14,15 +14,17 @@ python3 -m http.server 8000
 
 Abra `http://localhost:8000/`. Para ver como no GitHub Pages, sirva a pasta pai e abra `/mestreforno/`.
 
-## Editar o cardápio
+## Editar o cardápio (mini pizzas)
 
-A lista editável é **`js/cardapio.js`**. Com JavaScript, a página monta os cartões e os filtros (Salgados, Pizzas) a partir dela.
+Neste começo o site vende só mini pizzas (7 cm e 15 cm). Sabores, mínimo de 50 e o passo da quantidade ficam em **`js/config.js`**, na constante `MINI_PIZZA`.
 
-- Preço é texto, no formato `"R$ 8,00"`. Enquanto não houver preço, deixe `"R$ --,--"`.
-- `exemplo: true` mostra a etiqueta “Exemplo”. No item oficial, use `exemplo: false`.
-- Para um produto novo, copie um bloco `{ ... }` para dentro de `itens`. Um grupo novo, com `id` e `titulo`, também ganha filtro.
+**Preços:** troque só em `PRECO.miniPizza` (`js/config.js`). Use centavos (`890` = R$ 8,90). Enquanto o valor for `null`, o site e o WhatsApp mostram `PRECO.aConsultar` (“Preço a consultar”). O preço é por tamanho e não muda com o número de sabores.
 
-A mesma lista está escrita na seção Cardápio do **`index.html`**, para quem abre o site sem JavaScript. Se mudar um item no arquivo JS, mude o cartão correspondente no HTML.
+O cardápio antigo (salgados e pizzas grandes) continua em `js/cardapio.js` e no HTML, com `ativo: false` e escondido (`data-cardapio-legado`), para poder voltar depois sem reescrever.
+
+## Teste das mini pizzas
+
+`tests/mini-pizzas.mjs` confere as regras do lote (mínimo 50, dois tamanhos separados, 1 a 4 sabores, preço a consultar) e o checkout. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/mini-pizzas.mjs`.
 
 ## Editar o WhatsApp
 
@@ -53,11 +55,11 @@ Hero, aviso do cardápio, como pedir, entrega, horário, retirada, sobre e rodap
 
 ## Versão de teste
 
-Os itens e os preços do cardápio nesta versão são exemplos fictícios, só para o endereço de teste. As fotos e os vídeos também são encenações, não imagens oficiais da casa.
+Os preços das mini pizzas ainda vão ser definidos (o site mostra “Preço a consultar”). As fotos das mini pizzas são da casa; o hero e outras imagens de ambiente podem continuar como já estavam.
 
 ## Pedido, retirada e entrega
 
-Com JavaScript, o visitante monta o pedido no cardápio (vários itens e quantidades), abre a lista do pedido para ajustar ou remover itens, escolhe retirada ou entrega e abre o WhatsApp com a mensagem pronta. A mensagem não menciona Pix. O pagamento é somente Pix, combinado no WhatsApp. A entrega é feita por aplicativo, com entregador parceiro.
+Com JavaScript, o visitante escolhe o tamanho da mini pizza, de 1 a 4 sabores e a quantidade (mínimo 50 por tamanho), abre a lista do pedido para ajustar ou remover lotes, escolhe retirada ou entrega e abre o WhatsApp com a mensagem pronta. A mensagem não menciona Pix. O pagamento é somente Pix, combinado no WhatsApp. A entrega é feita por aplicativo, com entregador parceiro.
 
 O endereço da casa fica em `js/config.js` (`RETIRADA`). No delivery, o cliente informa rua, número, bairro e referência, e o checkout também mostra de onde a entrega sai (esse endereço da casa não entra na mensagem do WhatsApp). Em retirada e entrega há um campo opcional de observação; se preenchido, entra na mensagem como `Observação: …`. O carrinho vale por cerca de 2 horas na mesma visita e é limpo depois de enviar para o WhatsApp; uma visita nova começa vazia. Fora do horário a loja fica marcada como fechada, mas o pedido continua liberado e vai no WhatsApp como encomenda. Os horários ficam em `js/config.js` (`HORARIOS`); enquanto `exemplo` for verdadeiro, o site avisa que são horários de exemplo.
 

@@ -63,10 +63,24 @@ function hookMapas(page, ponto) {
   ]);
 }
 
+
+async function adicionarLoteMinimo(page, tamanho = "15cm", sabores = ["calabresa"]) {
+  const abrir = page.locator(`[data-abrir-lote="${tamanho}"]`).first();
+  await abrir.scrollIntoViewIfNeeded();
+  await abrir.click();
+  await page.locator("[data-lote]").waitFor({ state: "visible" });
+  for (const box of await page.locator('input[name="sabor"]').all()) {
+    await box.uncheck();
+  }
+  for (const s of sabores) {
+    await page.locator(`#sabor-${s}`).check();
+  }
+  await page.locator("[data-lote-adicionar]").click();
+  await page.waitForFunction(() => document.documentElement.classList.contains("tem-pedido"));
+}
+
 async function irEntrega(page) {
-  const mais = page.locator('button[data-mais][aria-label^="Adicionar Coxinha de frango"]').first();
-  await mais.scrollIntoViewIfNeeded();
-  await mais.click();
+  await adicionarLoteMinimo(page);
   await page.locator("[data-abre-checkout]:visible").first().click();
   await page.locator("[data-checkout-passo='resumo']").waitFor({ state: "visible" });
   await page.locator("[data-checkout-para='receber']").click();
@@ -148,17 +162,21 @@ for (const [vw, vh] of [[360, 800], [390, 844], [412, 915], [1280, 800]]) {
     ok(`${vw} ${ponto.nome}: não preenche número`, numero === "", numero);
     const totais = await page.locator("[data-bloco='delivery'] [data-checkout-totais]").innerText();
     ok(`${vw} ${ponto.nome}: faixa ${ponto.faixa}`, totais.toLowerCase().replace(/–/g, "-").includes(ponto.faixa.toLowerCase().replace(/–/g, "-")), totais.replace(/\n/g, " | "));
-    ok(`${vw} ${ponto.nome}: taxa moto ${ponto.moto}`, temValor(totais, ponto.moto), totais.replace(/\n/g, " | "));
+    ok(`${vw} ${ponto.nome}: taxa carro ${ponto.carro}`, temValor(totais, ponto.carro), totais.replace(/\n/g, " | "));
     await page.fill("#end-numero", "100");
     await page.fill("#end-referencia", "portão azul");
+    await page.waitForFunction(() => {
+      const u = document.querySelector("[data-bloco='delivery'] [data-checkout-wa]")?.getAttribute("data-wa-url") || "";
+      return /Mini pizza/.test(decodeURIComponent((u.split("text=")[1] || "").replace(/\+/g, " ")));
+    }, { timeout: 8000 });
     const r = await page.evaluate(() => {
       const btn = document.querySelector("[data-bloco='delivery'] [data-checkout-wa]");
       const u = btn?.getAttribute("data-wa-url") || "";
       const msg = decodeURIComponent((u.split("text=")[1] || "").replace(/\+/g, " "));
       return { msg, blocked: btn?.classList.contains("is-bloqueado") };
     });
-    ok(`${vw} ${ponto.nome}: WA liberado`, !r.blocked && /Coxinha/.test(r.msg), r.msg.slice(0, 180));
-    ok(`${vw} ${ponto.nome}: msg tem Entrega, Total e não tem Pix/99`, temValor(r.msg, ponto.moto) && /^Entrega \(/m.test(r.msg) && /^Total: /m.test(r.msg) && !/estimad/i.test(r.msg) && !/teto|valor máximo|máximo/i.test(r.msg) && !/pix/i.test(r.msg) && !/99/.test(r.msg) && !/Lalamove/i.test(r.msg), r.msg.replace(/\n/g, " | "));
+    ok(`${vw} ${ponto.nome}: WA liberado`, !r.blocked && /Mini pizza/.test(r.msg), r.msg.slice(0, 220));
+    ok(`${vw} ${ponto.nome}: msg tem Entrega, Total e não tem Pix/99`, temValor(r.msg, ponto.carro) && /^Entrega \(/m.test(r.msg) && /^Total: /m.test(r.msg) && !/estimad/i.test(r.msg) && !/teto|valor máximo|máximo/i.test(r.msg) && !/pix/i.test(r.msg) && !/99/.test(r.msg) && !/Lalamove/i.test(r.msg), r.msg.replace(/\n/g, " | "));
     const ui = await page.locator("[data-bloco='delivery'] [data-checkout-totais]").innerText();
     ok(`${vw} ${ponto.nome}: checkout com subtotal, entrega e total a pagar`, /Subtotal dos produtos/.test(ui) && /Entrega \(/.test(ui) && /Total a pagar/.test(ui) && !/estimad/i.test(ui) && !/teto|valor máximo/i.test(ui), ui.replace(/\n/g, " | "));
     const link = `https://www.google.com/maps/search/?api=1&query=${ponto.latitude.toFixed(6)},${ponto.longitude.toFixed(6)}`;
@@ -215,13 +233,7 @@ for (const [vw, vh] of [[360, 800], [390, 844], [412, 915], [1280, 800]]) {
   const page = await ctx.newPage();
   await hookMapas(page, ponto);
   await page.goto(BASE, { waitUntil: "networkidle" });
-  const filtro = page.locator("[data-filtro='pizzas']");
-  await filtro.scrollIntoViewIfNeeded();
-  await filtro.click();
-  const mais = page.locator('button[data-mais][aria-label="Adicionar Calabresa"]').first();
-  await mais.waitFor({ state: "visible" });
-  await mais.scrollIntoViewIfNeeded();
-  await mais.click(); await mais.click(); await mais.click();
+  await adicionarLoteMinimo(page, "15cm", ["calabresa"]);
   await page.locator("[data-abre-checkout]:visible").first().click();
   await page.locator("[data-checkout-para='receber']").click();
   await page.locator('input[name="modo-receber"][value="delivery"]').check();
@@ -235,7 +247,7 @@ for (const [vw, vh] of [[360, 800], [390, 844], [412, 915], [1280, 800]]) {
     const aviso = document.querySelector("[data-aviso-moto]")?.textContent;
     return { motoDis: moto.disabled, motoChk: moto.checked, carroChk: carro.checked, aviso };
   });
-  ok("3 pizzas: moto bloqueada, carro obrigatório", info.motoDis && !info.motoChk && info.carroChk, JSON.stringify(info));
+  ok("lote de 50 mini pizzas: moto bloqueada, carro obrigatório", info.motoDis && !info.motoChk && info.carroChk, JSON.stringify(info));
   await ctx.close();
 }
 

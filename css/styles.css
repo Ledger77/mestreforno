@@ -1011,6 +1011,7 @@ html.nav-open body {
   display: contents;
 }
 
+.item h3,
 .item h4 {
   grid-area: nome;
   align-self: baseline;
@@ -1517,5 +1518,208 @@ html.nav-open body {
   body {
     background: #fff;
     color: #000;
+  }
+}
+
+/* Mini pizzas: escolha de tamanho, sabores e lote (mínimo 50). */
+.mini-regras {
+  margin: 0 0 1.25rem;
+  max-width: 42rem;
+}
+.mini-regras p {
+  margin: 0 0 0.65rem;
+  color: var(--tinta-600);
+}
+.mini-regras p:last-child {
+  margin-bottom: 0;
+}
+.mini-grid {
+  margin-bottom: 1.25rem;
+}
+.item[data-tamanho].is-ativo {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.item__foot .price {
+  font-weight: 800;
+}
+.lote {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1rem 1.15rem;
+  border: 1.5px solid var(--fio-200);
+  border-radius: var(--radius-l, 18px);
+  background: var(--white, #fff);
+  min-width: 0;
+}
+.lote[hidden] {
+  display: none;
+}
+.lote__passo {
+  margin: 0 0 0.85rem;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--tinta-600);
+}
+.lote fieldset {
+  margin: 0 0 1rem;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.lote legend,
+.lote__label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-weight: 700;
+}
+.lote__ajuda {
+  margin: 0 0 0.75rem;
+  font-size: var(--fs-small);
+  color: var(--tinta-600);
+}
+.lote__sabores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.lote__sabor {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1.5px solid var(--cinza-400, #c8bfb4);
+  border-radius: 12px;
+  cursor: pointer;
+  min-width: 0;
+}
+.lote__sabor input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  flex: 0 0 auto;
+  accent-color: var(--ink);
+}
+.lote__sabor span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+.lote__sabor:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--papel-100, #f6efe4);
+}
+.lote__qtd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+.lote__qtd .qty {
+  min-height: 48px;
+}
+.lote__qtd [data-qty] {
+  min-width: 4.5rem;
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.lote__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.lote__acoes .btn {
+  min-height: 48px;
+}
+.lote .erro {
+  color: var(--erro, #8a1f11);
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+}
+.lote__figura {
+  margin: 0 0 1rem;
+  min-width: 0;
+}
+.lote__figura[hidden] {
+  display: none;
+}
+.lote__figura img {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  height: auto;
+  border-radius: 14px;
+}
+.lote__figura figcaption {
+  margin-top: 0.4rem;
+  font-size: var(--fs-small);
+  color: var(--tinta-600);
+}
+.no-js-lote {
+  display: none;
+}
+html:not(.js) .no-js-lote {
+  display: block;
+  margin: 0 0 1rem;
+}
+html:not(.js) .lote[hidden] {
+  display: block;
+}
+html:not(.js) .lote__acoes [data-lote-adicionar] {
+  display: none;
+}
+html:not(.js) .lote__figura[hidden] {
+  display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lote__sabor:hover {
+    background: var(--papel-100, #f6efe4);
+  }
+}
+@media (min-width: 640px) {
+  .lote {
+    padding: 1.25rem 1.35rem 1.4rem;
+  }
+  .lote__sabores {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.item[data-tamanho] .item__foot {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+}
+.item[data-tamanho] .item__foot .price {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.item[data-tamanho] .item__foot .btn {
+  min-height: 44px;
+  min-width: 0;
+  width: 100%;
+}
+
+@media (max-width: 639px) {
+  .item[data-tamanho] .item__body {
+    grid-template-areas:
+      "nome nome"
+      "desc desc"
+      "preco preco"
+      "pe pe";
+  }
+  .item[data-tamanho] .price {
+    white-space: normal;
+    padding-bottom: 0;
+  }
+  .item[data-tamanho] [data-abrir-lote] {
+    grid-area: pe;
+    width: 100%;
+    justify-self: stretch;
   }
 }
