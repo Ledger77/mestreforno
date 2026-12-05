@@ -1536,6 +1536,50 @@ html.nav-open body {
 .mini-grid {
   margin-bottom: 1.25rem;
 }
+
+/* Só dois cards: ocupam a largura em 2 colunas (o cardápio antigo usa 3 a partir de 960px). */
+@media (min-width: 640px) {
+  .menu-grid.mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .mini-grid .item[data-tamanho] .item__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      "nome"
+      "preco"
+      "desc"
+      "pe";
+    column-gap: 0;
+  }
+
+  .mini-grid .item[data-tamanho] h3 {
+    white-space: nowrap;
+  }
+
+  .mini-grid .item[data-tamanho] .price {
+    margin-top: 0.2rem;
+    justify-self: start;
+    white-space: nowrap;
+  }
+
+  .mini-grid .item[data-tamanho] [data-abrir-lote] {
+    grid-area: pe;
+    justify-self: start;
+    width: auto;
+    max-width: 100%;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 960px) {
+  .menu-grid.mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
 .item[data-tamanho].is-ativo {
   box-shadow: inset 0 0 0 2px var(--ink);
 }
