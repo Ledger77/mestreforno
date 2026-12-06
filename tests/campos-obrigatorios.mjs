@@ -10,10 +10,24 @@ const ok = (n, p, d = "") => {
   else console.log("ok    " + n);
 };
 
+
+async function adicionarLoteMinimo(page, tamanho = "15cm", sabores = ["calabresa"]) {
+  const abrir = page.locator(`[data-abrir-lote="${tamanho}"]`).first();
+  await abrir.scrollIntoViewIfNeeded();
+  await abrir.click();
+  await page.locator("[data-lote]").waitFor({ state: "visible" });
+  for (const box of await page.locator('input[name="sabor"]').all()) {
+    await box.uncheck();
+  }
+  for (const s of sabores) {
+    await page.locator(`#sabor-${s}`).check();
+  }
+  await page.locator("[data-lote-adicionar]").click();
+  await page.waitForFunction(() => document.documentElement.classList.contains("tem-pedido"));
+}
+
 async function abrirModo(page, modo) {
-  const mais = page.locator('button[data-mais][aria-label^="Adicionar Coxinha de frango"]').first();
-  await mais.scrollIntoViewIfNeeded();
-  await mais.click();
+  await adicionarLoteMinimo(page);
   await page.locator("[data-abre-checkout]:visible").first().click();
   await page.locator("[data-checkout-para='receber']").click();
   await page.locator(`input[name="modo-receber"][value="${modo}"]`).check();

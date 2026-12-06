@@ -109,6 +109,14 @@
 
   function volumeDoPedido(pedido, itens) {
     var total = 0;
+    if (pedido && Array.isArray(pedido.lotes)) {
+      pedido.lotes.forEach(function (lote) {
+        var q = Number(lote.quantidade) || 0;
+        if (!q) return;
+        total += q * volumeDoItem({ unidade: "mini-" + lote.tamanho });
+      });
+      return total;
+    }
     Object.keys(pedido || {}).forEach(function (id) {
       var q = Number(pedido[id]) || 0;
       var item = itens && itens[id];

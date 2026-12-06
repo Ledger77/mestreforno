@@ -120,6 +120,11 @@ const ENTREGA = {
     un: 1,
     pizza: 8,
     cento: 20,
+    /* Mini pizzas: o pedido mínimo é 50 de um tamanho, então o volume
+       de um lote já passa do limite da moto (16). Até o Gabriel confirmar
+       a bag, lotes de mini pizza vão de carro. */
+    "mini-7cm": 0.5,
+    "mini-15cm": 0.8,
   },
   faixas: [
     { id: "ate-1", ateKm: 1, moto: 890, carro: 890, rotulo: "até 1 km" },
@@ -146,4 +151,53 @@ const ENTREGA = {
   photon: "https://photon.komoot.io/api/",
   photonReverso: "https://photon.komoot.io/reverse",
   osrm: "https://router.project-osrm.org/route/v1/driving/",
+};
+
+
+/*
+  Preços — um só lugar para trocar quando saírem os valores oficiais.
+  -----------------------------------------------------------------
+  Use CENTAVOS (890 = R$ 8,90). Enquanto o valor for null, o site
+  e a mensagem do WhatsApp mostram PRECO.aConsultar
+  ("Preço a consultar"). O preço é por tamanho e NÃO muda com o
+  número de sabores do lote.
+*/
+const PRECO = {
+  aConsultar: "Preço a consultar",
+  miniPizza: {
+    "7cm": null,
+    "15cm": null,
+  },
+};
+
+/*
+  Mini pizzas — único produto ativo neste começo.
+  Pedido mínimo: 50 unidades POR TAMANHO (passo de 50).
+  Quem quer os dois tamanhos monta um lote de 50 de cada.
+  O cliente escolhe de 1 a 4 sabores; a casa divide as quantidades.
+*/
+const MINI_PIZZA = {
+  pedidoMinimo: 50,
+  passo: 50,
+  quantidadeMaxima: 500,
+  sabores: [
+    { id: "calabresa", nome: "Calabresa" },
+    { id: "mussarela", nome: "Mussarela" },
+    { id: "presunto", nome: "Presunto" },
+    { id: "mista", nome: "Mista" },
+  ],
+  tamanhos: [
+    {
+      id: "7cm",
+      nome: "7 cm",
+      foto: "mini-7cm",
+      alt: "Mini pizzas de 7 cm em uma bandeja, com queijo, presunto e calabresa.",
+    },
+    {
+      id: "15cm",
+      nome: "15 cm",
+      foto: "mini-15cm",
+      alt: "Mini pizza de 15 cm vista de cima, com presunto, calabresa e orégano.",
+    },
+  ],
 };

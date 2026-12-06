@@ -10,7 +10,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Salgados e pizzas frescos em Manaus, feitos em família. Peça pelo WhatsApp. Levamos por aplicativo, com entregador parceiro.">
+  <meta name="description" content="Mini pizzas de 7 cm e 15 cm em Manaus, feitas em família. Peça pelo WhatsApp. Levamos por aplicativo, com entregador parceiro.">
   <meta name="theme-color" content="#000000">
   <meta name="format-detection" content="telephone=no">
   <meta name="apple-mobile-web-app-title" content="Mestre Forno">
@@ -19,17 +19,17 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Mestre Forno">
   <meta property="og:url" content="https://ledger77.github.io/mestreforno/">
-  <meta property="og:title" content="Mestre Forno — Salgados e pizzas em Manaus">
-  <meta property="og:description" content="Salgados e pizzas frescos em Manaus, feitos em família. Peça pelo WhatsApp. Entregamos em toda a cidade.">
+  <meta property="og:title" content="Mestre Forno — Mini pizzas em Manaus">
+  <meta property="og:description" content="Mini pizzas de 7 cm e 15 cm em Manaus, feitas em família. Peça pelo WhatsApp. Entregamos em toda a cidade.">
   <meta property="og:image" content="https://ledger77.github.io/mestreforno/assets/og-1200x630.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mestre Forno: monograma MF branco com chapéu de chef amarelo, e uma pizza saindo do forno. Salgados e pizzas em Manaus.">
+  <meta property="og:image:alt" content="Mestre Forno: monograma MF branco com chapéu de chef amarelo, e uma pizza saindo do forno. Mini pizzas em Manaus.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mestre Forno — Salgados e pizzas em Manaus">
-  <meta name="twitter:description" content="Salgados e pizzas frescos em Manaus, feitos em família. Peça pelo WhatsApp.">
+  <meta name="twitter:description" content="Mini pizzas de 7 cm e 15 cm em Manaus, feitas em família. Peça pelo WhatsApp.">
   <meta name="twitter:image" content="https://ledger77.github.io/mestreforno/assets/og-1200x630.jpg">
-  <title>Mestre Forno — Salgados e pizzas em Manaus</title>
+  <title>Mestre Forno — Mini pizzas em Manaus</title>
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
@@ -64,8 +64,8 @@
     "@context": "https://schema.org",
     "@type": "FoodEstablishment",
     "name": "Mestre Forno",
-    "description": "Salgados e pizzas em Manaus, feitos em família. Pedidos pelo WhatsApp. Entrega em toda Manaus por aplicativo, com entregador parceiro.",
-    "servesCuisine": ["Salgados", "Pizzas"],
+    "description": "Mini pizzas de 7 cm e 15 cm em Manaus, feitas em família. Pedidos pelo WhatsApp. Entrega em toda Manaus por aplicativo, com entregador parceiro.",
+    "servesCuisine": ["Pizza"],
     "url": "https://ledger77.github.io/mestreforno/",
     "image": "https://ledger77.github.io/mestreforno/assets/og-1200x630.jpg",
     "logo": "https://ledger77.github.io/mestreforno/assets/mestreforno_selo_1080.png",
@@ -180,8 +180,8 @@
         <div class="hero__shade"></div>
       </div>
       <div class="wrap hero__copy">
-        <h1 id="titulo-principal">Salgados e pizzas <span class="acento">em Manaus</span></h1>
-        <p class="lede">Quentinho, feito em família. Monte o pedido, envie pelo WhatsApp e receba em toda a cidade.</p>
+        <h1 id="titulo-principal">Mini pizzas <span class="acento">em Manaus</span></h1>
+        <p class="lede">Quentinho, feito em família. Escolha o tamanho e os sabores, envie pelo WhatsApp e receba em toda a cidade.</p>
         <div class="actions">
           <a class="btn btn--yellow" href="#cardapio">Montar pedido</a>
           <a class="btn btn--ghost" data-whatsapp href="https://wa.me/5592992487642?text=Ol%C3%A1%2C%20Mestre%20Forno!%20Quero%20fazer%20um%20pedido." target="_blank" rel="noopener noreferrer">
@@ -202,8 +202,8 @@
         <div class="section-head">
           <h2 id="titulo-cardapio">O que sai do forno</h2>
           <div class="section-head__texto">
-            <p class="lead">Escolha os itens e as quantidades; o total aparece na barra embaixo.</p>
-            <p class="aviso" role="note">Cardápio de exemplo, só para esta versão de teste. Nomes, descrições e preços ainda não são os oficiais da casa.</p>
+            <p class="lead">Escolha o tamanho, os sabores e a quantidade. O pedido aparece na barra embaixo.</p>
+            <p class="aviso" role="note">Os preços ainda vão ser definidos; por enquanto aparece “Preço a consultar” e o valor se combina no WhatsApp.</p>
           </div>
         </div>
         <div class="loja-info" data-loja-info>
@@ -220,7 +220,7 @@
           </details>
           <p class="loja-pagamento" data-pagamento-texto>Pagamento: somente Pix, combinado no WhatsApp.</p>
         </div>
-        <div class="cardapio-busca-wrap">
+        <div class="cardapio-busca-wrap" hidden>
           <form class="cardapio-busca" data-busca role="search" aria-label="Buscar no cardápio">
             <label class="sr-only" for="busca-cardapio">Buscar no cardápio</label>
             <input type="search" id="busca-cardapio" name="q" data-busca-campo placeholder="Buscar, ex.: kibe, coxinha" autocomplete="off" spellcheck="false" enterkeyhint="search">
@@ -231,11 +231,96 @@
           <p class="sr-only" data-busca-status aria-live="polite"></p>
         </div>
         <!-- Sem JS são âncoras; o busca.js troca por <button aria-pressed> (filtro liga/desliga). -->
-        <div class="menu-jump" data-menu-jump role="group" aria-label="Filtrar o cardápio">
+        <div class="menu-jump" data-menu-jump role="group" aria-label="Filtrar o cardápio" hidden>
           <a href="#salgados" class="menu-jump__btn" data-filtro="salgados">Salgados</a>
           <a href="#pizzas" class="menu-jump__btn" data-filtro="pizzas">Pizzas</a>
         </div>
         <div class="cardapio__lista" data-cardapio>
+          <div class="mini-pizzas" data-mini-pizzas>
+            <div class="mini-regras">
+              <p>Neste começo vendemos só mini pizzas, em dois tamanhos: <strong>7 cm</strong> e <strong>15 cm</strong>.</p>
+              <p>O pedido mínimo é de <strong>50 unidades por tamanho</strong>. Um lote é de um tamanho só; se quiser os dois, é um lote de 50 de cada.</p>
+              <p>Você escolhe de 1 a 4 sabores (calabresa, mussarela, presunto e mista). A Mestre Forno divide as quantidades entre os sabores. O preço não muda conforme o número de sabores.</p>
+            </div>
+            <ul class="menu-grid mini-grid">
+              <li class="item" data-tamanho="7cm">
+                <picture>
+                  <source type="image/avif" srcset="assets/foto/mini-7cm-320.avif 320w, assets/foto/mini-7cm-600.avif 600w, assets/foto/mini-7cm-800.avif 800w" sizes="(max-width: 639px) 96px, (min-width: 960px) 40vw, 45vw">
+                  <source type="image/webp" srcset="assets/foto/mini-7cm-320.webp 320w, assets/foto/mini-7cm-600.webp 600w, assets/foto/mini-7cm-800.webp 800w" sizes="(max-width: 639px) 96px, (min-width: 960px) 40vw, 45vw">
+                  <img src="assets/foto/mini-7cm-600.jpg" width="600" height="600" alt="Mini pizzas de 7 cm em uma bandeja, com queijo, presunto e calabresa." loading="lazy" decoding="async">
+                </picture>
+                <div class="item__body">
+                  <div class="item__top"><h3>Mini pizza 7 cm</h3></div>
+                  <p>O tamanho menor, em lote de no mínimo 50 unidades.</p>
+                  <div class="item__foot">
+                    <p class="price" data-preco-tamanho="7cm"><span class="sr-only">Preço: </span>Preço a consultar</p>
+                    <button type="button" class="btn btn--yellow" data-abrir-lote="7cm">Escolher 7 cm</button>
+                  </div>
+                </div>
+              </li>
+              <li class="item" data-tamanho="15cm">
+                <picture>
+                  <source type="image/avif" srcset="assets/foto/mini-15cm-320.avif 320w, assets/foto/mini-15cm-600.avif 600w, assets/foto/mini-15cm-800.avif 800w, assets/foto/mini-15cm-1600.avif 1600w" sizes="(max-width: 639px) 96px, (min-width: 960px) 40vw, 45vw">
+                  <source type="image/webp" srcset="assets/foto/mini-15cm-320.webp 320w, assets/foto/mini-15cm-600.webp 600w, assets/foto/mini-15cm-800.webp 800w, assets/foto/mini-15cm-1600.webp 1600w" sizes="(max-width: 639px) 96px, (min-width: 960px) 40vw, 45vw">
+                  <img src="assets/foto/mini-15cm-600.jpg" width="600" height="600" alt="Mini pizza de 15 cm vista de cima, com presunto, calabresa e orégano." loading="lazy" decoding="async">
+                </picture>
+                <div class="item__body">
+                  <div class="item__top"><h3>Mini pizza 15 cm</h3></div>
+                  <p>O tamanho maior, em lote de no mínimo 50 unidades.</p>
+                  <div class="item__foot">
+                    <p class="price" data-preco-tamanho="15cm"><span class="sr-only">Preço: </span>Preço a consultar</p>
+                    <button type="button" class="btn btn--yellow" data-abrir-lote="15cm">Escolher 15 cm</button>
+                  </div>
+                </div>
+              </li>
+            </ul>
+
+            <form class="lote" data-lote id="montar-lote" hidden>
+              <p class="lote__passo" data-lote-passo>Escolha os sabores e a quantidade</p>
+              <figure class="lote__figura" data-lote-figura="15cm" hidden>
+                <picture>
+                  <source type="image/avif" srcset="assets/foto/mini-15cm-mao-800.avif 800w, assets/foto/mini-15cm-mao-1600.avif 1600w" sizes="(max-width: 640px) 92vw, 28rem">
+                  <source type="image/webp" srcset="assets/foto/mini-15cm-mao-800.webp 800w, assets/foto/mini-15cm-mao-1600.webp 1600w" sizes="(max-width: 640px) 92vw, 28rem">
+                  <img src="assets/foto/mini-15cm-mao-800.jpg" width="1600" height="970" alt="Mini pizza de 15 cm ao lado de uma mão, para mostrar o tamanho real." loading="lazy" decoding="async">
+                </picture>
+                <figcaption>O tamanho de 15 cm, ao lado de uma mão.</figcaption>
+              </figure>
+              <figure class="lote__figura" data-lote-figura="7cm" hidden>
+                <picture>
+                  <source type="image/avif" srcset="assets/foto/mini-7cm-composicao-600.avif 600w, assets/foto/mini-7cm-composicao-800.avif 800w, assets/foto/mini-7cm-composicao-1600.avif 1600w" sizes="(max-width: 640px) 92vw, 28rem">
+                  <source type="image/webp" srcset="assets/foto/mini-7cm-composicao-600.webp 600w, assets/foto/mini-7cm-composicao-800.webp 800w, assets/foto/mini-7cm-composicao-1600.webp 1600w" sizes="(max-width: 640px) 92vw, 28rem">
+                  <img src="assets/foto/mini-7cm-composicao-600.jpg" width="600" height="600" alt="Mini pizzas de 7 cm empilhadas sobre uma de 15 cm." loading="lazy" decoding="async">
+                </picture>
+                <figcaption>As de 7 cm, sobre uma de 15 cm, para comparar o tamanho.</figcaption>
+              </figure>
+              <fieldset>
+                <legend>Sabores (escolha de 1 a 4)</legend>
+                <p class="lote__ajuda">A Mestre Forno divide as quantidades entre os sabores que você marcar. O preço não muda.</p>
+                <div class="lote__sabores">
+                  <label class="lote__sabor"><input type="checkbox" name="sabor" value="calabresa" id="sabor-calabresa"> <span>Calabresa</span></label>
+                  <label class="lote__sabor"><input type="checkbox" name="sabor" value="mussarela" id="sabor-mussarela"> <span>Mussarela</span></label>
+                  <label class="lote__sabor"><input type="checkbox" name="sabor" value="presunto" id="sabor-presunto"> <span>Presunto</span></label>
+                  <label class="lote__sabor"><input type="checkbox" name="sabor" value="mista" id="sabor-mista"> <span>Mista</span></label>
+                </div>
+              </fieldset>
+              <p class="lote__label" id="lote-qtd-label">Quantidade</p>
+              <p class="lote__ajuda">Mínimo 50 unidades deste tamanho, de 50 em 50. Não mistura com o outro tamanho neste lote.</p>
+              <div class="lote__qtd">
+                <div class="qty">
+                  <button type="button" data-lote-menos aria-label="Tirar 50 unidades">−</button>
+                  <span data-lote-qtd aria-live="polite" aria-labelledby="lote-qtd-label">50</span>
+                  <button type="button" data-lote-mais aria-label="Adicionar 50 unidades">+</button>
+                </div>
+              </div>
+              <p class="erro" data-lote-erro role="alert" hidden></p>
+              <p class="no-js-lote">Para montar o lote nesta página, ative o JavaScript. Ou chame a gente no WhatsApp, informando o tamanho, os sabores e a quantidade (mínimo 50 por tamanho).</p>
+              <div class="lote__acoes">
+                <button type="button" class="btn btn--yellow" data-lote-adicionar>Adicionar ao pedido</button>
+                <a class="btn btn--ghost-ink" data-whatsapp href="https://wa.me/5592992487642?text=Ol%C3%A1%2C%20Mestre%20Forno!%20Quero%20fazer%20um%20pedido." target="_blank" rel="noopener noreferrer">Falar no WhatsApp<span class="sr-only js-nova-aba"> (abre em nova aba)</span></a>
+              </div>
+            </form>
+          </div>
+          <div hidden data-cardapio-legado>
           <section class="menu-group" id="salgados" aria-labelledby="titulo-salgados">
             <div class="menu-group__head">
               <h3 id="titulo-salgados">Salgados</h3>
@@ -482,6 +567,7 @@
               </li>
             </ul>
           </section>
+          </div>
         </div>
         <div class="cta-row">
           <button type="button" class="btn btn--yellow" data-abre-checkout>Continuar o pedido</button>
@@ -555,7 +641,7 @@
             <span class="step__num">01</span>
             <div>
               <strong>Você escolhe</strong>
-              <p>Separe vários produtos e as quantidades no cardápio. O pedido aparece na barra, com o total.</p>
+              <p>Escolha o tamanho (7 cm ou 15 cm), de 1 a 4 sabores e a quantidade — no mínimo 50 unidades por tamanho. O pedido aparece na barra.</p>
             </div>
           </li>
           <li>
@@ -689,7 +775,7 @@
     <div class="wrap footer__grid">
       <div class="footer__marca">
         <img class="footer__logo" src="assets/mestreforno_horizontal_transparente.svg" width="292" height="48" alt="Mestre Forno" decoding="async">
-        <p class="footer__tag">Salgados e pizzas em Manaus/AM. Levamos por aplicativo, com entregador parceiro. A taxa de entrega aparece no pedido, junto com o total a pagar.</p>
+        <p class="footer__tag">Mini pizzas em Manaus/AM. Levamos por aplicativo, com entregador parceiro. A taxa de entrega aparece no pedido, junto com o total a pagar.</p>
       </div>
       <nav class="footer__col" aria-labelledby="rodape-pedido">
         <h2 class="footer__titulo" id="rodape-pedido">Pedido</h2>

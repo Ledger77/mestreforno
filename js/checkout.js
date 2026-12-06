@@ -57,6 +57,36 @@
     return "R$ " + n.toFixed(2).replace(".", ",");
   }
 
+  function textoValor(centavos, consultar) {
+    if (consultar || centavos == null || !Number.isFinite(Number(centavos))) {
+      return typeof precoRotulo === "function" ? precoRotulo(null) : "Preço a consultar";
+    }
+    return formatarReais(centavos);
+  }
+
+  function textoValorMsg(centavos, consultar) {
+    if (consultar || centavos == null || !Number.isFinite(Number(centavos))) {
+      return typeof precoRotulo === "function" ? precoRotulo(null) : "Preço a consultar";
+    }
+    return formatarReaisMsg(centavos);
+  }
+
+  function textoTotal(subtotal, taxa, consultar) {
+    var ent = taxa != null ? formatarReais(taxa) : null;
+    if (consultar || subtotal == null) {
+      return ent ? "Preço a consultar + entrega " + ent : "Preço a consultar";
+    }
+    return formatarReais(subtotal + (taxa || 0));
+  }
+
+  function textoTotalMsg(subtotal, taxa, consultar) {
+    var ent = taxa != null ? formatarReaisMsg(taxa) : null;
+    if (consultar || subtotal == null) {
+      return ent ? "Preço a consultar + entrega " + ent : "Preço a consultar";
+    }
+    return formatarReaisMsg(subtotal + (taxa || 0));
+  }
+
   function urlWhatsApp(texto) {
     if (typeof SITE === "undefined" || !SITE) return "";
     var numero = String(SITE.whatsapp || "").replace(/\D/g, "");
@@ -85,11 +115,15 @@
   }
 
   function linhasPedido(pedido, itens) {
+    if (pedido && Array.isArray(pedido.lotes) && typeof linhasDeLotes === "function") {
+      return linhasDeLotes(pedido.lotes);
+    }
     var linhas = [];
     var subtotal = 0;
     Object.keys(pedido || {}).forEach(function (id) {
+      if (id === "lotes") return;
       var qtd = Number(pedido[id]) || 0;
-      var item = itens[id];
+      var item = itens && itens[id];
       if (!qtd || !item) return;
       var linha = qtd * (Number(item.centavos) || 0);
       subtotal += linha;
@@ -254,8 +288,9 @@
                 "<strong>" +
                 escapar(l.nome) +
                 "</strong>" +
+                (l.detalhe ? "<p class='checkout__item-detalhe'>" + escapar(l.detalhe) + "</p>" : "") +
                 "<span>" +
-                formatarReais(l.linhaCentavos) +
+                (l.linhaCentavos == null ? escapar(typeof precoRotulo === "function" ? precoRotulo(null) : "Preço a consultar") : formatarReais(l.linhaCentavos)) +
                 "</span>" +
                 "</div>" +
                 "<div class='checkout__item-acoes'>" +
@@ -289,7 +324,9 @@
     }
     if (sub) {
       sub.hidden = !dados.linhas.length;
-      sub.textContent = dados.linhas.length ? "Subtotal: " + formatarReais(dados.subtotal) : "";
+      sub.textContent = dados.linhas.length
+        ? "Subtotal: " + textoValor(dados.subtotal, dados.consultar || dados.subtotal == null)
+        : "";
     }
     var seguir = $("[data-checkout-para='receber']");
     if (seguir) seguir.disabled = !dados.linhas.length;
@@ -399,12 +436,13 @@
         box.innerHTML = html;
       });
     }
-    var sub = "<p>Subtotal dos produtos: <strong>" + formatarReais(dados.subtotal) + "</strong></p>";
+    var consultar = Boolean(dados.consultar || dados.subtotal == null);
+    var sub = "<p>Subtotal dos produtos: <strong>" + escapar(textoValor(dados.subtotal, consultar)) + "</strong></p>";
     if (estado.modo !== "delivery") {
       preencher(
         sub +
           "<p class='checkout__total-final'>Total a pagar: <strong data-total-pagar>" +
-          formatarReais(dados.subtotal) +
+          escapar(textoTotal(dados.subtotal, null, consultar)) +
           "</strong></p>"
       );
       return;
@@ -432,7 +470,7 @@
       );
       partes.push(
         "<p class='checkout__total-final'>Total a pagar: <strong data-total-pagar>" +
-          formatarReais(dados.subtotal + taxa) +
+          escapar(textoTotal(dados.subtotal, taxa, consultar)) +
           "</strong></p>"
       );
     } else if (estado.geoFalhou) {
@@ -484,10 +522,16 @@
     linhas.push("");
     linhas.push("Pedido:");
     dados.linhas.forEach(function (l) {
-      linhas.push("* " + l.qtd + "× " + l.nome + " — " + formatarReaisMsg(l.linhaCentavos));
+      var preco = l.linhaCentavos == null
+        ? (typeof precoRotulo === "function" ? precoRotulo(null) : "Preço a consultar")
+        : formatarReaisMsg(l.linhaCentavos);
+      linhas.push("* " + l.qtd + "× " + l.nome + " — " + preco);
+      if (l.detalhe) linhas.push("  " + l.detalhe);
     });
     linhas.push("");
-    linhas.push("Subtotal: " + formatarReaisMsg(dados.subtotal));
+    linhas.push("Subtotal: " + (dados.consultar || dados.subtotal == null
+      ? (typeof precoRotulo === "function" ? precoRotulo(null) : "Preço a consultar")
+      : formatarReaisMsg(dados.subtotal)));
     if (estado.modo === "delivery") {
       var srv = servico();
       var taxa = taxaCentavos();
@@ -499,12 +543,13 @@
           if (estado.faixaManual) det += ", escolhida à mão";
         }
         linhas.push("Entrega (" + det + "): " + formatarReaisMsg(taxa));
-        linhas.push("Total: " + formatarReaisMsg(dados.subtotal + taxa));
+        linhas.push("Total: " + textoTotalMsg(dados.subtotal, taxa, dados.consultar || dados.subtotal == null));
       } else {
         linhas.push("Entrega: a confirmar no WhatsApp");
+        linhas.push("Total: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
       }
     } else {
-      linhas.push("Total: " + formatarReaisMsg(dados.subtotal));
+      linhas.push("Total: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
     }
     return linhas.join("\n");
   }
