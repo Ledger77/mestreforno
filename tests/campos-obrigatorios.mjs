@@ -51,74 +51,97 @@ for (const [w, h, tag] of [[360, 800, "360"], [390, 844, "390"], [412, 915, "412
   ok(`${tag}: legenda * Campos obrigatórios`, await entrega.locator(".checkout__legenda-obrigatorios").innerText().then(t => /\*\s*Campos obrigatórios/.test(t)));
 
   const req = await page.evaluate(() => {
-    const ids = ["nome-delivery", "end-rua", "end-numero", "end-bairro"];
+    const ids = ["nome-delivery", "end-rua", "end-bairro"];
+    const labNumero = document.querySelector("label[for='end-numero']");
     return {
       aria: ids.every(id => document.getElementById(id)?.getAttribute("aria-required") === "true"),
       asteriscos: ids.every(id => {
         const lab = document.querySelector(`label[for="${id}"]`);
         return lab && lab.querySelector(".obrigatorio") && /\*/.test(lab.textContent);
       }),
+      labelNumero: (labNumero?.textContent || "").replace(/\s+/g, " ").trim(),
+      temAstNumero: !!labNumero?.querySelector(".obrigatorio"),
+      ariaNumero: document.getElementById("end-numero")?.getAttribute("aria-required"),
+      placeholderNum: document.getElementById("end-numero")?.getAttribute("placeholder") || "",
       opcRef: /opcional/i.test(document.querySelector("label[for='end-referencia']")?.textContent || "") && !document.querySelector("label[for='end-referencia'] .obrigatorio"),
       opcObs: /opcional/i.test(document.querySelector("label[for='obs-delivery']")?.textContent || "") && !document.querySelector("label[for='obs-delivery'] .obrigatorio"),
     };
   });
-  ok(`${tag}: aria-required e * em nome, rua, número e bairro`, req.aria && req.asteriscos, JSON.stringify(req));
-  ok(`${tag}: referência e observação opcionais, sem *`, req.opcRef && req.opcObs, JSON.stringify(req));
+  ok(`${tag}: aria-required e * em nome, rua e bairro`, req.aria && req.asteriscos, JSON.stringify(req));
+  ok(`${tag}: label do número é "Número", sem * e sem (opcional)`, req.labelNumero === "Número" && !req.temAstNumero && req.ariaNumero !== "true", JSON.stringify(req));
+  ok(`${tag}: referência e observação seguem com (opcional), sem *`, req.opcRef && req.opcObs, JSON.stringify(req));
+  ok(`${tag}: placeholder do número sugere S/N`, /S\/N/i.test(req.placeholderNum), req.placeholderNum);
 
   await page.fill("#nome-delivery", "Gabriel");
   await page.fill("#end-rua", "Rua Basilicata");
   await page.fill("#end-bairro", "São Geraldo");
-  // número vazio — caso do Gabriel
+  // número vazio — empresa, arena e locais sem número
   const aviso = entrega.locator("[data-checkout-faltando]");
+  const wa = entrega.locator("[data-checkout-wa]");
   await page.waitForTimeout(150);
   const txtAviso = (await aviso.innerText()).trim();
-  ok(`${tag}: aviso "Falta preencher: Número"`, txtAviso === "Falta preencher: Número" && await aviso.isVisible(), txtAviso);
+  ok(`${tag}: aviso não lista Número com o campo vazio`, !/Número/i.test(txtAviso) && (txtAviso === "" || await aviso.isHidden()), txtAviso);
+  ok(`${tag}: botão libera com número vazio`, (await wa.getAttribute("aria-disabled")) !== "true");
 
-  const wa = entrega.locator("[data-checkout-wa]");
-  ok(`${tag}: botão bloqueado com número vazio`, await wa.getAttribute("aria-disabled") === "true");
+  const msg = await page.evaluate(() => {
+    const u = document.querySelector("[data-bloco='delivery'] [data-checkout-wa]")?.getAttribute("data-wa-url") || "";
+    return decodeURIComponent((u.split("text=")[1] || "").replace(/\+/g, " "));
+  });
+  ok(`${tag}: mensagem do WhatsApp traz S/N`, /nº S\/N/.test(msg) && /Rua Basilicata/.test(msg) && /São Geraldo/.test(msg), msg.replace(/\n/g, " | "));
 
-  await wa.click({ force: true });
-  await page.waitForTimeout(600);
-  const foco = await page.evaluate(() => ({
-    id: document.activeElement?.id,
+  const dica = await page.evaluate(() => {
+    const el = document.querySelector("[data-dica-referencia]");
+    if (!el) return { ok: false, motivo: "sem dica" };
+    const estilo = getComputedStyle(el);
+    const visivel = !el.hidden && estilo.display !== "none" && estilo.visibility !== "hidden" && el.getBoundingClientRect().height > 0;
+    return { ok: visivel && /referência/i.test(el.textContent || ""), texto: (el.textContent || "").trim() };
+  });
+  ok(`${tag}: dica de referência aparece sem número`, dica.ok, JSON.stringify(dica));
+
+  const numLimpo = await page.evaluate(() => ({
     invalido: document.getElementById("end-numero")?.classList.contains("is-invalido"),
     aria: document.getElementById("end-numero")?.getAttribute("aria-invalid"),
-    erro: document.querySelector("[data-erro-end-numero]")?.textContent,
+    erro: (document.querySelector("[data-erro-end-numero]")?.textContent || "").trim(),
   }));
-  ok(`${tag}: toque no botão foca Número e destaca em vermelho`, foco.id === "end-numero" && foco.invalido && foco.aria === "true" && /número/i.test(foco.erro || ""), JSON.stringify(foco));
+  ok(`${tag}: número vazio não é marcado como inválido`, !numLimpo.invalido && numLimpo.aria !== "true" && !numLimpo.erro, JSON.stringify(numLimpo));
 
-  const visivel = await page.evaluate(() => {
-    const erro = document.querySelector("[data-erro-end-numero]");
-    const acoes = document.querySelector("[data-bloco='delivery'] .checkout__acoes");
-    if (!erro || !acoes) return { ok: false, motivo: "faltou nó" };
-    const er = erro.getBoundingClientRect();
-    const ac = acoes.getBoundingClientRect();
-    const estilo = getComputedStyle(erro);
-    const cortado = estilo.overflow !== "visible" && (erro.scrollWidth > erro.clientWidth + 1);
-    return {
-      ok: er.height > 0 && er.bottom <= ac.top + 1 && !cortado && /Preencha o número/i.test(erro.textContent || ""),
-      top: Math.round(er.top), bottom: Math.round(er.bottom), acoes: Math.round(ac.top), texto: erro.textContent,
-    };
-  });
-  ok(`${tag}: "Preencha o número." fica visível acima da barra`, visivel.ok, JSON.stringify(visivel));
-
-  const ov = await page.evaluate(() => {
+  const ovOk = await page.evaluate(() => {
     const de = document.documentElement;
     return { W: de.clientWidth, sw: de.scrollWidth, iw: innerWidth };
   });
-  ok(`${tag}: sem overflow com aviso visível`, ov.sw <= ov.W && ov.iw === ov.W, JSON.stringify(ov));
+  ok(`${tag}: sem overflow com número vazio`, ovOk.sw <= ovOk.W && ovOk.iw === ovOk.W, JSON.stringify(ovOk));
 
   await page.fill("#end-numero", "110");
   await page.waitForTimeout(150);
-  ok(`${tag}: aviso some e botão libera ao preencher`, await aviso.isHidden() && (await wa.getAttribute("aria-disabled")) !== "true");
-  const limpo = await page.evaluate(() => !document.getElementById("end-numero")?.classList.contains("is-invalido"));
-  ok(`${tag}: destaque vermelho sai ao preencher`, limpo);
+  const dicaSome = await page.evaluate(() => document.querySelector("[data-dica-referencia]")?.hidden === true);
+  ok(`${tag}: dica some ao preencher o número`, dicaSome);
+  const msgNum = await page.evaluate(() => {
+    const u = document.querySelector("[data-bloco='delivery'] [data-checkout-wa]")?.getAttribute("data-wa-url") || "";
+    return decodeURIComponent((u.split("text=")[1] || "").replace(/\+/g, " "));
+  });
+  ok(`${tag}: mensagem usa o número preenchido`, /nº 110/.test(msgNum) && !/S\/N/.test(msgNum), msgNum.replace(/\n/g, " | "));
 
-  // múltiplos faltando
+  // só o bairro faltando — o número vazio não entra no aviso
   await page.fill("#end-numero", "");
   await page.fill("#end-bairro", "");
   await page.waitForTimeout(100);
-  ok(`${tag}: aviso com Número e Bairro`, (await aviso.innerText()).trim() === "Falta preencher: Número e Bairro", await aviso.innerText());
+  ok(`${tag}: aviso pede só Bairro, não Número`, (await aviso.innerText()).trim() === "Falta preencher: Bairro", await aviso.innerText());
+  ok(`${tag}: botão bloqueia só pelo bairro`, await wa.getAttribute("aria-disabled") === "true");
+
+  await wa.click({ force: true });
+  await page.waitForTimeout(400);
+  const foco = await page.evaluate(() => ({
+    id: document.activeElement?.id,
+    invalido: document.getElementById("end-bairro")?.classList.contains("is-invalido"),
+    numInvalido: document.getElementById("end-numero")?.classList.contains("is-invalido"),
+  }));
+  ok(`${tag}: toque no botão foca Bairro, não Número`, foco.id === "end-bairro" && foco.invalido && !foco.numInvalido, JSON.stringify(foco));
+
+  const ovAviso = await page.evaluate(() => {
+    const de = document.documentElement;
+    return { W: de.clientWidth, sw: de.scrollWidth, iw: innerWidth };
+  });
+  ok(`${tag}: sem overflow com aviso de bairro`, ovAviso.sw <= ovAviso.W && ovAviso.iw === ovAviso.W, JSON.stringify(ovAviso));
 
   await ctx.close();
 }

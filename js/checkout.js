@@ -219,6 +219,29 @@
     }
   }
 
+  /* Após usar a localização: mostra rua, número e bairro para conferência,
+     sem focar o campo (evita abrir o teclado no celular). */
+  function rolarAteEndereco() {
+    var rua = $("#end-rua");
+    if (!rua) return;
+    var inicio = document.querySelector("label[for='end-rua']") || rua;
+    var painel = inicio.closest(".checkout__panel");
+    if (!painel) {
+      rolarAte(inicio);
+      return;
+    }
+    var movimento = reduzMovimento() ? "auto" : "smooth";
+    var pr = painel.getBoundingClientRect();
+    var ir = inicio.getBoundingClientRect();
+    var insetTopo = 8;
+    var destino = painel.scrollTop + (ir.top - pr.top) - insetTopo;
+    try {
+      painel.scrollTo({ top: Math.max(0, destino), behavior: movimento });
+    } catch (e) {
+      painel.scrollTop = Math.max(0, destino);
+    }
+  }
+
   function textoRetirada() {
     if (typeof RETIRADA !== "undefined" && RETIRADA && RETIRADA.texto) return RETIRADA.texto;
     return "Rua Grande Cidade (antiga Rua Vinte e Cinco de Dezembro), nº 110 (antigo 836), Compensa 2, Manaus/AM. Referência: final da rua, portão marrom de ferro com listras brancas.";
@@ -503,7 +526,8 @@
       linhas.push("Modo: Retirada no local");
     } else if (estado.modo === "delivery") {
       linhas.push("Modo: Entrega");
-      var end = [estado.rua.trim(), estado.numero.trim() && "nº " + estado.numero.trim(), estado.bairro.trim(), "Manaus/AM"]
+      var numTexto = estado.numero.trim() || "S/N";
+      var end = [estado.rua.trim(), "nº " + numTexto, estado.bairro.trim(), "Manaus/AM"]
         .filter(Boolean)
         .join(", ");
       if (end) linhas.push("Endereço: " + end);
@@ -568,7 +592,6 @@
       return [
         { id: "nome-delivery", rotulo: "Primeiro nome", tipo: "nome", erroSel: "[data-erro-nome-delivery]" },
         { id: "end-rua", rotulo: "Rua", tipo: "texto", erroSel: "[data-erro-end-rua]", vazio: "Preencha a rua." },
-        { id: "end-numero", rotulo: "Número", tipo: "texto", erroSel: "[data-erro-end-numero]", vazio: "Preencha o número." },
         { id: "end-bairro", rotulo: "Bairro", tipo: "texto", erroSel: "[data-erro-end-bairro]", vazio: "Preencha o bairro." },
       ];
     }
@@ -642,6 +665,12 @@
     return lista;
   }
 
+  function atualizarDicaReferencia() {
+    var dica = $("[data-dica-referencia]");
+    if (!dica) return;
+    dica.hidden = !!String(estado.numero || "").trim();
+  }
+
   function atualizarAvisoFaltando() {
     var lista = pendencias();
     var texto = textoPendencias(lista);
@@ -678,6 +707,7 @@
       el.removeAttribute("aria-disabled");
     });
     atualizarAvisoFaltando();
+    atualizarDicaReferencia();
     return ok;
   }
 
@@ -847,7 +877,8 @@
       atualizarLinkWhatsApp();
       var prefixo = opcoes && opcoes.prefixoStatus ? opcoes.prefixoStatus + " " : "";
       setStatus(prefixo + textoStatusDistancia(dist), "ok");
-      rolarAte($("[data-bloco='delivery'] [data-checkout-totais]") || $("[data-geo-status]"));
+      if (opcoes && opcoes.rolarPara === "endereco") rolarAteEndereco();
+      else rolarAte($("[data-bloco='delivery'] [data-checkout-totais]") || $("[data-geo-status]"));
     });
   }
 
@@ -858,9 +889,9 @@
     var rua = estado.rua.trim();
     var numero = estado.numero.trim();
     var bairro = estado.bairro.trim();
-    if (!rua || !numero || !bairro) {
-      setErro(erro, "Preencha rua, número e bairro para calcular a entrega.");
-      var vazio = !rua ? $("#end-rua") : !numero ? $("#end-numero") : $("#end-bairro");
+    if (!rua || !bairro) {
+      setErro(erro, "Preencha rua e bairro para calcular a entrega.");
+      var vazio = !rua ? $("#end-rua") : $("#end-bairro");
       if (vazio) {
         try {
           vazio.focus();
@@ -1030,6 +1061,7 @@
           seq: seq,
           manterStatus: true,
           prefixoStatus: r ? "Localização usada." : "Localização usada, sem o nome da rua.",
+          rolarPara: "endereco",
         }).then(function () {
           if (seq !== calcSeq) return;
           atualizarLinkWhatsApp();
