@@ -219,6 +219,29 @@
     }
   }
 
+  /* Após usar a localização: mostra rua, número e bairro para conferência,
+     sem focar o campo (evita abrir o teclado no celular). */
+  function rolarAteEndereco() {
+    var rua = $("#end-rua");
+    if (!rua) return;
+    var inicio = document.querySelector("label[for='end-rua']") || rua;
+    var painel = inicio.closest(".checkout__panel");
+    if (!painel) {
+      rolarAte(inicio);
+      return;
+    }
+    var movimento = reduzMovimento() ? "auto" : "smooth";
+    var pr = painel.getBoundingClientRect();
+    var ir = inicio.getBoundingClientRect();
+    var insetTopo = 8;
+    var destino = painel.scrollTop + (ir.top - pr.top) - insetTopo;
+    try {
+      painel.scrollTo({ top: Math.max(0, destino), behavior: movimento });
+    } catch (e) {
+      painel.scrollTop = Math.max(0, destino);
+    }
+  }
+
   function textoRetirada() {
     if (typeof RETIRADA !== "undefined" && RETIRADA && RETIRADA.texto) return RETIRADA.texto;
     return "Rua Grande Cidade (antiga Rua Vinte e Cinco de Dezembro), nº 110 (antigo 836), Compensa 2, Manaus/AM. Referência: final da rua, portão marrom de ferro com listras brancas.";
@@ -854,7 +877,8 @@
       atualizarLinkWhatsApp();
       var prefixo = opcoes && opcoes.prefixoStatus ? opcoes.prefixoStatus + " " : "";
       setStatus(prefixo + textoStatusDistancia(dist), "ok");
-      rolarAte($("[data-bloco='delivery'] [data-checkout-totais]") || $("[data-geo-status]"));
+      if (opcoes && opcoes.rolarPara === "endereco") rolarAteEndereco();
+      else rolarAte($("[data-bloco='delivery'] [data-checkout-totais]") || $("[data-geo-status]"));
     });
   }
 
@@ -1037,6 +1061,7 @@
           seq: seq,
           manterStatus: true,
           prefixoStatus: r ? "Localização usada." : "Localização usada, sem o nome da rua.",
+          rolarPara: "endereco",
         }).then(function () {
           if (seq !== calcSeq) return;
           atualizarLinkWhatsApp();

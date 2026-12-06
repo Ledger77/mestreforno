@@ -59,14 +59,17 @@ for (const [w, h, tag] of [[360, 800, "360"], [390, 844, "390"], [412, 915, "412
         const lab = document.querySelector(`label[for="${id}"]`);
         return lab && lab.querySelector(".obrigatorio") && /\*/.test(lab.textContent);
       }),
-      opcNumero: /opcional/i.test(labNumero?.textContent || "") && !labNumero?.querySelector(".obrigatorio") && document.getElementById("end-numero")?.getAttribute("aria-required") !== "true",
+      labelNumero: (labNumero?.textContent || "").replace(/\s+/g, " ").trim(),
+      temAstNumero: !!labNumero?.querySelector(".obrigatorio"),
+      ariaNumero: document.getElementById("end-numero")?.getAttribute("aria-required"),
       placeholderNum: document.getElementById("end-numero")?.getAttribute("placeholder") || "",
       opcRef: /opcional/i.test(document.querySelector("label[for='end-referencia']")?.textContent || "") && !document.querySelector("label[for='end-referencia'] .obrigatorio"),
       opcObs: /opcional/i.test(document.querySelector("label[for='obs-delivery']")?.textContent || "") && !document.querySelector("label[for='obs-delivery'] .obrigatorio"),
     };
   });
   ok(`${tag}: aria-required e * em nome, rua e bairro`, req.aria && req.asteriscos, JSON.stringify(req));
-  ok(`${tag}: número, referência e observação opcionais, sem *`, req.opcNumero && req.opcRef && req.opcObs, JSON.stringify(req));
+  ok(`${tag}: label do número é "Número", sem * e sem (opcional)`, req.labelNumero === "Número" && !req.temAstNumero && req.ariaNumero !== "true", JSON.stringify(req));
+  ok(`${tag}: referência e observação seguem com (opcional), sem *`, req.opcRef && req.opcObs, JSON.stringify(req));
   ok(`${tag}: placeholder do número sugere S/N`, /S\/N/i.test(req.placeholderNum), req.placeholderNum);
 
   await page.fill("#nome-delivery", "Gabriel");

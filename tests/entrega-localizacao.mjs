@@ -160,6 +160,31 @@ for (const [vw, vh] of [[360, 800], [390, 844], [412, 915], [1280, 800]]) {
     const numero = await page.inputValue("#end-numero");
     ok(`${vw} ${ponto.nome}: preenche rua e bairro`, rua.includes(ponto.rua.split(" ")[0]) && bairro.length > 0, JSON.stringify({ rua, bairro }));
     ok(`${vw} ${ponto.nome}: não preenche número`, numero === "", numero);
+    const visEnd = await page.waitForFunction(() => {
+      const painel = document.querySelector(".checkout__panel");
+      const acoes = document.querySelector("[data-bloco='delivery'] .checkout__acoes");
+      if (!painel) return null;
+      const pr = painel.getBoundingClientRect();
+      const fundo = acoes ? acoes.getBoundingClientRect().top : pr.bottom;
+      const ids = ["end-rua", "end-numero", "end-bairro"];
+      const okCampos = ids.every((id) => {
+        const el = document.getElementById(id);
+        const lab = document.querySelector(`label[for="${id}"]`);
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const lr = lab ? lab.getBoundingClientRect() : r;
+        const campo = r.top >= pr.top - 2 && r.bottom <= fundo + 2;
+        const label = lr.top >= pr.top - 2 && lr.bottom <= fundo + 2;
+        return campo && label;
+      });
+      const labNum = (document.querySelector("label[for='end-numero']")?.textContent || "").replace(/\s+/g, " ").trim();
+      const ativo = document.activeElement && document.activeElement.id;
+      return okCampos ? { ok: true, labNum, ativo } : false;
+    }, { timeout: 4000 });
+    const vis = await visEnd.jsonValue();
+    ok(`${vw} ${ponto.nome}: após localização, rua/número/bairro visíveis`, vis && vis.ok, JSON.stringify(vis));
+    ok(`${vw} ${ponto.nome}: label visível é Número, sem (opcional)`, vis && vis.labNum === "Número", JSON.stringify(vis));
+    ok(`${vw} ${ponto.nome}: não foca campo (teclado fechado)`, vis && !["end-rua", "end-numero", "end-bairro", "end-referencia"].includes(vis.ativo), vis && vis.ativo);
     const totais = await page.locator("[data-bloco='delivery'] [data-checkout-totais]").innerText();
     ok(`${vw} ${ponto.nome}: faixa ${ponto.faixa}`, totais.toLowerCase().replace(/–/g, "-").includes(ponto.faixa.toLowerCase().replace(/–/g, "-")), totais.replace(/\n/g, " | "));
     ok(`${vw} ${ponto.nome}: taxa carro ${ponto.carro}`, temValor(totais, ponto.carro), totais.replace(/\n/g, " | "));
