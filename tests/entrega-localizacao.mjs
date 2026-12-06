@@ -163,7 +163,7 @@ for (const [vw, vh] of [[360, 800], [390, 844], [412, 915], [1280, 800]]) {
     const totais = await page.locator("[data-bloco='delivery'] [data-checkout-totais]").innerText();
     ok(`${vw} ${ponto.nome}: faixa ${ponto.faixa}`, totais.toLowerCase().replace(/–/g, "-").includes(ponto.faixa.toLowerCase().replace(/–/g, "-")), totais.replace(/\n/g, " | "));
     ok(`${vw} ${ponto.nome}: taxa carro ${ponto.carro}`, temValor(totais, ponto.carro), totais.replace(/\n/g, " | "));
-    await page.fill("#end-numero", "100");
+    // número continua vazio de propósito (empresa, arena, etc.)
     await page.fill("#end-referencia", "portão azul");
     await page.waitForFunction(() => {
       const u = document.querySelector("[data-bloco='delivery'] [data-checkout-wa]")?.getAttribute("data-wa-url") || "";
@@ -176,6 +176,7 @@ for (const [vw, vh] of [[360, 800], [390, 844], [412, 915], [1280, 800]]) {
       return { msg, blocked: btn?.classList.contains("is-bloqueado") };
     });
     ok(`${vw} ${ponto.nome}: WA liberado`, !r.blocked && /Mini pizza/.test(r.msg), r.msg.slice(0, 220));
+    ok(`${vw} ${ponto.nome}: msg traz S/N no endereço`, /nº S\/N/.test(r.msg) && !/nº 100/.test(r.msg), r.msg.replace(/\n/g, " | "));
     ok(`${vw} ${ponto.nome}: msg tem Entrega, Total e não tem Pix/99`, temValor(r.msg, ponto.carro) && /^Entrega \(/m.test(r.msg) && /^Total: /m.test(r.msg) && !/estimad/i.test(r.msg) && !/teto|valor máximo|máximo/i.test(r.msg) && !/pix/i.test(r.msg) && !/99/.test(r.msg) && !/Lalamove/i.test(r.msg), r.msg.replace(/\n/g, " | "));
     const ui = await page.locator("[data-bloco='delivery'] [data-checkout-totais]").innerText();
     ok(`${vw} ${ponto.nome}: checkout com subtotal, entrega e total a pagar`, /Subtotal dos produtos/.test(ui) && /Entrega \(/.test(ui) && /Total a pagar/.test(ui) && !/estimad/i.test(ui) && !/teto|valor máximo/i.test(ui), ui.replace(/\n/g, " | "));
@@ -248,6 +249,54 @@ for (const [vw, vh] of [[360, 800], [390, 844], [412, 915], [1280, 800]]) {
     return { motoDis: moto.disabled, motoChk: moto.checked, carroChk: carro.checked, aviso };
   });
   ok("lote de 50 mini pizzas: moto bloqueada, carro obrigatório", info.motoDis && !info.motoChk && info.carroChk, JSON.stringify(info));
+  await ctx.close();
+}
+
+// Calcular entrega só com rua e bairro (número em branco)
+{
+  const ctx = await browser.newContext({
+    viewport: { width: 412, height: 915 },
+    isMobile: true, hasTouch: true, locale: "pt-BR",
+  });
+  const page = await ctx.newPage();
+  await page.route(/nominatim\.openstreetmap\.org\/search/, async (route) => {
+    await route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify([{
+        lat: "-3.1054946", lon: "-60.0586411",
+        display_name: "Avenida Djalma Batista, Flores, Manaus",
+        addresstype: "road",
+        address: { road: "Avenida Djalma Batista", suburb: "Flores", city: "Manaus", state: "Amazonas", country: "Brazil" },
+      }]),
+    });
+  });
+  await page.route(/photon\.komoot\.io/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ features: [] }) }));
+  await page.route(/router\.project-osrm\.org/, (route) => route.fulfill({
+    status: 200, contentType: "application/json",
+    body: JSON.stringify({ code: "Ok", routes: [{ distance: 400, duration: 60 }] }),
+  }));
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await irEntrega(page);
+  await page.fill("#end-rua", "Avenida Djalma Batista");
+  await page.fill("#end-numero", "");
+  await page.fill("#end-bairro", "Flores");
+  await page.locator("[data-calcular-entrega]").click();
+  await page.waitForFunction(() => document.querySelector("[data-taxa-entrega]"), { timeout: 15000 });
+  const totais = await page.locator("[data-bloco='delivery'] [data-checkout-totais]").innerText();
+  ok("calcular sem número: taxa aparece", /Entrega \(/.test(totais) && /Total a pagar/.test(totais), totais.replace(/\n/g, " | "));
+  const r = await page.evaluate(() => {
+    const btn = document.querySelector("[data-bloco='delivery'] [data-checkout-wa]");
+    const u = btn?.getAttribute("data-wa-url") || "";
+    const msg = decodeURIComponent((u.split("text=")[1] || "").replace(/\+/g, " "));
+    const dica = document.querySelector("[data-dica-referencia]");
+    return {
+      blocked: btn?.classList.contains("is-bloqueado") || btn?.getAttribute("aria-disabled") === "true",
+      msg,
+      dica: !!(dica && !dica.hidden),
+    };
+  });
+  ok("calcular sem número: WhatsApp liberado com S/N", !r.blocked && /nº S\/N/.test(r.msg) && /Avenida Djalma Batista/.test(r.msg), r.msg.replace(/\n/g, " | "));
+  ok("calcular sem número: dica de referência visível", r.dica);
   await ctx.close();
 }
 

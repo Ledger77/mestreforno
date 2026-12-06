@@ -919,8 +919,8 @@
                 <p class="erro" id="erro-end-rua" data-erro-end-rua role="alert" hidden></p>
               </div>
               <div>
-                <label class="campo" for="end-numero">Número <span class="obrigatorio" aria-hidden="true">*</span></label>
-                <input type="text" id="end-numero" name="numero" autocomplete="off" maxlength="20" aria-required="true" aria-describedby="erro-end-numero">
+                <label class="campo" for="end-numero">Número (opcional)</label>
+                <input type="text" id="end-numero" name="numero" autocomplete="off" maxlength="20" placeholder="Ex.: 120 ou S/N" aria-describedby="erro-end-numero">
                 <p class="erro" id="erro-end-numero" data-erro-end-numero role="alert" hidden></p>
               </div>
             </div>
@@ -928,7 +928,8 @@
             <input type="text" id="end-bairro" name="bairro" autocomplete="address-level3" maxlength="60" aria-required="true" aria-describedby="erro-end-bairro">
             <p class="erro" id="erro-end-bairro" data-erro-end-bairro role="alert" hidden></p>
             <label class="campo" for="end-referencia">Referência (opcional)</label>
-            <input type="text" id="end-referencia" name="referencia" maxlength="120" placeholder="Ex.: portão azul, perto da praça">
+            <input type="text" id="end-referencia" name="referencia" maxlength="120" placeholder="Ex.: portão 2, recepção da empresa, perto da praça" aria-describedby="ajuda-end-referencia">
+            <p class="checkout__ajuda" id="ajuda-end-referencia" data-dica-referencia hidden>Sem número? Uma referência ajuda a encontrar o local, como o portão, a recepção ou um ponto conhecido.</p>
             <p class="erro" data-erro-endereco role="alert" hidden></p>
 
             <div class="checkout__calcular">

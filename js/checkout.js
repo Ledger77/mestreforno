@@ -503,7 +503,8 @@
       linhas.push("Modo: Retirada no local");
     } else if (estado.modo === "delivery") {
       linhas.push("Modo: Entrega");
-      var end = [estado.rua.trim(), estado.numero.trim() && "nº " + estado.numero.trim(), estado.bairro.trim(), "Manaus/AM"]
+      var numTexto = estado.numero.trim() || "S/N";
+      var end = [estado.rua.trim(), "nº " + numTexto, estado.bairro.trim(), "Manaus/AM"]
         .filter(Boolean)
         .join(", ");
       if (end) linhas.push("Endereço: " + end);
@@ -568,7 +569,6 @@
       return [
         { id: "nome-delivery", rotulo: "Primeiro nome", tipo: "nome", erroSel: "[data-erro-nome-delivery]" },
         { id: "end-rua", rotulo: "Rua", tipo: "texto", erroSel: "[data-erro-end-rua]", vazio: "Preencha a rua." },
-        { id: "end-numero", rotulo: "Número", tipo: "texto", erroSel: "[data-erro-end-numero]", vazio: "Preencha o número." },
         { id: "end-bairro", rotulo: "Bairro", tipo: "texto", erroSel: "[data-erro-end-bairro]", vazio: "Preencha o bairro." },
       ];
     }
@@ -642,6 +642,12 @@
     return lista;
   }
 
+  function atualizarDicaReferencia() {
+    var dica = $("[data-dica-referencia]");
+    if (!dica) return;
+    dica.hidden = !!String(estado.numero || "").trim();
+  }
+
   function atualizarAvisoFaltando() {
     var lista = pendencias();
     var texto = textoPendencias(lista);
@@ -678,6 +684,7 @@
       el.removeAttribute("aria-disabled");
     });
     atualizarAvisoFaltando();
+    atualizarDicaReferencia();
     return ok;
   }
 
@@ -858,9 +865,9 @@
     var rua = estado.rua.trim();
     var numero = estado.numero.trim();
     var bairro = estado.bairro.trim();
-    if (!rua || !numero || !bairro) {
-      setErro(erro, "Preencha rua, número e bairro para calcular a entrega.");
-      var vazio = !rua ? $("#end-rua") : !numero ? $("#end-numero") : $("#end-bairro");
+    if (!rua || !bairro) {
+      setErro(erro, "Preencha rua e bairro para calcular a entrega.");
+      var vazio = !rua ? $("#end-rua") : $("#end-bairro");
       if (vazio) {
         try {
           vazio.focus();

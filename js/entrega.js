@@ -573,6 +573,14 @@
     });
   }
 
+  function numeroParaGeo(valor) {
+    var n = String(valor || "").trim();
+    if (!n) return "";
+    var norm = n.replace(/\s+/g, "").replace(/\./g, "").toLowerCase();
+    if (norm === "sn" || norm === "s/n" || norm === "s/nº" || norm === "s/no" || norm === "semnumero" || norm === "semnº") return "";
+    return n;
+  }
+
   function paramsEstruturados(rua, numero) {
     var street = numero ? numero + " " + rua : rua;
     return {
@@ -659,7 +667,7 @@
     var ruaSem = semAcento(rua);
     var bairro = partes.bairro;
     var bairroSem = semAcento(bairro);
-    var numero = partes.numero;
+    var numero = numeroParaGeo(partes.numero);
     var ref = partes.referencia;
     var tentativas = [];
 
