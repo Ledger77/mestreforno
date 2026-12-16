@@ -1,4 +1,4 @@
-// Teste do cardápio de mini pizzas (tamanho, sabores, mínimo 50).
+// Cardápio de bandejas: 4 sabores × assada/pré-assada, R$ 6,00 por bandeja.
 // Uso: MF_URL=http://127.0.0.1:8765/ node tests/mini-pizzas.mjs
 import { chromium } from "playwright";
 
@@ -10,6 +10,12 @@ const ok = (n, p, d = "") => {
   else console.log("ok    " + n);
 };
 
+async function mais(page, formato, sabor, vezes = 1) {
+  const btn = page.locator(`[data-bandeja-mais="bandeja-${formato}:${sabor}"]`);
+  await btn.scrollIntoViewIfNeeded();
+  for (let i = 0; i < vezes; i++) await btn.click();
+}
+
 const browser = await chromium.launch({ channel: "chrome" });
 
 {
@@ -18,51 +24,38 @@ const browser = await chromium.launch({ channel: "chrome" });
   await page.goto(BASE, { waitUntil: "networkidle" });
 
   const txt = await page.locator("[data-mini-pizzas]").innerText();
-  ok("regras: só mini pizzas, 7 e 15 cm", /7 cm/.test(txt) && /15 cm/.test(txt) && /50 unidades/.test(txt));
-  ok("preço a consultar nos dois tamanhos", (await page.locator("[data-preco-tamanho='7cm']").innerText()).includes("Preço a consultar") && (await page.locator("[data-preco-tamanho='15cm']").innerText()).includes("Preço a consultar"));
-  ok("cardápio antigo escondido", await page.locator("[data-cardapio-legado]").isHidden());
-  ok("sem coxinha visível no cardápio ativo", await page.locator("[data-mini-pizzas]").getByText("Coxinha", { exact: false }).count() === 0);
+  ok("regras: bandeja de 5, R$ 6,00, sem tamanho em cm", /5 mini pizzas/.test(txt) && /R\$\s*6,00/.test(txt) && !/7 cm/.test(txt) && !/15 cm/.test(txt) && !/50 unidades/.test(txt));
+  ok("quatro sabores e dois formatos", /Calabresa/.test(txt) && /Mussarela/.test(txt) && /Presunto/.test(txt) && /Mista/.test(txt) && /Assada/.test(txt) && /Pré-assada/.test(txt));
+  ok("aquecer no forno ou micro-ondas, passando para um prato", /forno ou no micro-ondas/.test(txt) && /passe para um prato/.test(txt) && !/air fryer/i.test(txt) && !/isopor/i.test(txt));
+  ok("sem cardápio antigo", await page.locator("#cardapio").getByText("Coxinha", { exact: false }).count() === 0 && await page.locator("#cardapio").getByText("7 cm").count() === 0);
+  ok("preço só por bandeja", (await page.locator(".price__unidade").first().innerText()).toLowerCase().includes("bandeja"));
 
-  // botão bloqueado até escolher sabor
-  await page.locator('[data-abrir-lote="15cm"]').scrollIntoViewIfNeeded();
-  await page.locator('[data-abrir-lote="15cm"]').click();
-  await page.locator("[data-lote]").waitFor({ state: "visible" });
-  ok("foto da mão no lote de 15 cm", await page.locator('[data-lote-figura="15cm"]').isVisible());
-  await page.locator("[data-lote-adicionar]").click();
-  ok("exige sabor", /sabor/i.test(await page.locator("[data-lote-erro]").innerText()), await page.locator("[data-lote-erro]").innerText());
-
-  await page.locator("#sabor-calabresa").check();
-  await page.locator("#sabor-mussarela").check();
-  const qtd = await page.locator("[data-lote-qtd]").innerText();
-  ok("quantidade inicial 50", qtd.trim().startsWith("50"), qtd);
-  await page.locator("[data-lote-adicionar]").click();
-  ok("lote entra no pedido", await page.evaluate(() => document.documentElement.classList.contains("tem-pedido")));
+  await mais(page, "assada", "calabresa");
+  ok("uma bandeja entra no pedido", await page.evaluate(() => document.documentElement.classList.contains("tem-pedido")));
   const bar = await page.locator("[data-pedido-rotulo]").innerText();
-  ok("barra: 50 unidades", /50 unidades/.test(bar), bar);
+  ok("barra: 1 bandeja", /1 bandeja/.test(bar), bar);
   const sub = await page.locator("[data-pedido-subtotal]").innerText();
-  ok("barra: preço a consultar", /consultar|definir/i.test(sub), sub);
+  ok("barra: R$ 6,00", /6,00/.test(sub) && !/consultar/i.test(sub), sub);
 
-  // segundo tamanho, lote separado
-  await page.locator('[data-abrir-lote="7cm"]').click();
-  await page.locator('[data-lote-figura="7cm"]').waitFor({ state: "visible" });
-  for (const box of await page.locator('input[name="sabor"]').all()) await box.uncheck();
-  await page.locator("#sabor-mista").check();
-  await page.locator("[data-lote-adicionar]").click();
+  await mais(page, "pre-assada", "mista");
   const bar2 = await page.locator("[data-pedido-rotulo]").innerText();
-  ok("dois tamanhos somam 100 unidades", /100 unidades/.test(bar2), bar2);
+  ok("duas bandejas", /2 bandejas/.test(bar2), bar2);
 
   await page.locator("[data-abre-checkout]:visible").first().click();
   const resumo = await page.locator("[data-checkout-itens]").innerText();
-  ok("checkout lista 15 cm e 7 cm", /Mini pizza 15 cm/.test(resumo) && /Mini pizza 7 cm/.test(resumo), resumo.replace(/\n/g, " | "));
-  ok("checkout cita sabores e divisão", /Calabresa/.test(resumo) && /Mussarela/.test(resumo) && /Mista/.test(resumo) && /divide/.test(resumo), resumo.replace(/\n/g, " | "));
+  ok("checkout lista calabresa assada e mista pré-assada", /Calabresa assada/.test(resumo) && /Mista pré-assada/.test(resumo), resumo.replace(/\n/g, " | "));
+  ok("checkout não mostra preço por unidade", !/\/\s*un/.test(resumo) && !/cada pizza/i.test(resumo));
   await page.locator("[data-checkout-para='receber']").click();
   await page.locator('input[name="modo-receber"][value="retirada"]').check();
   await page.locator("[data-checkout-para='dados']").click();
   await page.fill("#nome-retirada", "Gabriel");
   const totais = await page.locator("[data-bloco='retirada'] [data-checkout-totais]").innerText();
-  ok("total a consultar na retirada", /Preço a consultar/.test(totais) && /Total a pagar/.test(totais), totais.replace(/\n/g, " | "));
+  ok("retirada: total R$ 12,00", /12,00/.test(totais) && /Total/.test(totais) && !/Taxa de entrega/.test(totais), totais.replace(/\n/g, " | "));
   const wa = page.locator("[data-bloco='retirada'] [data-checkout-wa]");
-  ok("WhatsApp libera com nome e lote", (await wa.getAttribute("aria-disabled")) !== "true");
+  ok("WhatsApp libera com nome", (await wa.getAttribute("aria-disabled")) !== "true");
+  const href = await wa.getAttribute("data-wa-url");
+  const msg = decodeURIComponent((href || "").split("text=")[1] || "");
+  ok("mensagem sem taxa na retirada e com as duas bandejas", /Calabresa assada/.test(msg) && /Mista pré-assada/.test(msg) && /12,00/.test(msg) && !/Taxa de entrega/.test(msg), msg.replace(/\n/g, " | "));
 
   const ov = await page.evaluate(() => {
     const de = document.documentElement;
@@ -77,19 +70,30 @@ const browser = await chromium.launch({ channel: "chrome" });
   const page = await ctx.newPage();
   await page.goto(BASE, { waitUntil: "networkidle" });
   ok("h1 mini pizzas no desktop", /Mini pizzas/i.test(await page.locator("#titulo-principal").innerText()));
-  await page.locator('[data-abrir-lote="7cm"]').click();
-  await page.locator("#sabor-presunto").check();
-  await page.locator("[data-lote-mais]").click();
-  ok("passo de 50: 50 → 100", (await page.locator("[data-lote-qtd]").innerText()).trim().startsWith("100"));
-  await page.locator("[data-lote-adicionar]").click();
+  await mais(page, "assada", "presunto", 2);
+  ok("quantidade 2 na ficha", (await page.locator('[data-bandeja-qtd="bandeja-assada:presunto"]').innerText()).trim() === "2");
   await page.locator("[data-abre-checkout]:visible").first().click();
   const qtd = await page.locator("[data-checkout-itens] [data-qty]").innerText();
-  ok("checkout mostra 100 unidades", qtd.trim() === "100", qtd);
+  ok("checkout mostra 2 bandejas", qtd.trim() === "2", qtd);
+  const sub = await page.locator("[data-checkout-subtotal]").innerText();
+  ok("subtotal 12,00 no desktop", /12,00/.test(sub), sub);
   const ov = await page.evaluate(() => {
     const de = document.documentElement;
     return { W: de.clientWidth, sw: de.scrollWidth };
   });
   ok("sem overflow no desktop", ov.sw <= ov.W, JSON.stringify(ov));
+  await ctx.close();
+}
+
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "pt-BR" });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "pedir/", { waitUntil: "networkidle" });
+  ok("pedir: logo oficial", await page.locator('img[alt="Mestre Forno"]').count() === 1);
+  ok("pedir: botão do site", (await page.getByRole("link", { name: "Fazer pedido pelo site" }).getAttribute("href")).includes("#cardapio"));
+  const wa = await page.getByRole("link", { name: "Pedir pelo WhatsApp" }).getAttribute("href");
+  ok("pedir: WhatsApp com texto", /wa\.me\/5592992795611/.test(wa) && /text=/.test(wa), wa);
+  ok("pedir: redes", await page.getByRole("link", { name: "Instagram" }).count() === 1 && await page.getByRole("link", { name: "TikTok" }).count() === 1);
   await ctx.close();
 }
 

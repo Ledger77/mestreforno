@@ -1,12 +1,10 @@
 /*
   Checkout: resumo do pedido (com +/− e remover), retirada ou
   entrega, e mensagem do WhatsApp. Não pede Pix.
-  Entrega: o cliente digita o endereço e toca em "Calcular
-  entrega", ou usa a localização atual do aparelho (só no clique).
-  A distância vira uma faixa (js/config.js, ENTREGA.faixas) e a
-  taxa da faixa é o valor fixo da entrega. Se o mapa falhar, dá
-  para escolher a faixa à mão ou seguir: a taxa é confirmada no
-  WhatsApp, sem inventar valor.
+  A taxa de entrega não é calculada. O total é só das bandejas.
+  Na entrega, a nota TAXA_ENTREGA_NOTA entra na tela e na mensagem.
+  "Usar minha localização atual" preenche rua e bairro e põe o
+  link do Google Maps. O número da casa é opcional (vazio = S/N).
   A localização não é guardada (nem no navegador).
   Sem JavaScript, a página segue com o link genérico do WhatsApp.
 */
@@ -398,6 +396,7 @@
   }
 
   function atualizarVeiculo() {
+    if (!$("#veiculo-moto") && !$("#veiculo-carro")) return;
     var ok = motoOk();
     var radioMoto = $("#veiculo-moto");
     var radioCarro = $("#veiculo-carro");
@@ -461,57 +460,22 @@
     }
     var consultar = Boolean(dados.consultar || dados.subtotal == null);
     var sub = "<p>Subtotal dos produtos: <strong>" + escapar(textoValor(dados.subtotal, consultar)) + "</strong></p>";
+    var total =
+      "<p class='checkout__total-final'>Total: <strong data-total-pagar>" +
+      escapar(textoTotal(dados.subtotal, null, consultar)) +
+      "</strong></p>";
     if (estado.modo !== "delivery") {
-      preencher(
-        sub +
-          "<p class='checkout__total-final'>Total a pagar: <strong data-total-pagar>" +
-          escapar(textoTotal(dados.subtotal, null, consultar)) +
-          "</strong></p>"
-      );
+      preencher(sub + total);
       return;
     }
-    var srv = servico();
-    var partes = [sub];
-    var taxa = taxaCentavos();
-    if (taxa != null) {
-      var detalhe = estado.veiculo === "carro" ? "carro" : "moto";
-      if (estado.faixa) {
-        detalhe += ", " + rotuloFaixa(estado.faixa);
-        if (estado.faixaManual) detalhe += ", escolhida à mão";
-      }
-      if (estado.distancia && srv) {
-        partes.push(
-          "<p class='checkout__ajuda'>Distância: " + escapar(srv.textoDistancia(estado.distancia)) + "</p>"
-        );
-      }
-      partes.push(
-        "<p>Entrega (" +
-          escapar(detalhe) +
-          "): <strong data-taxa-entrega>" +
-          formatarReais(taxa) +
-          "</strong></p>"
-      );
-      partes.push(
-        "<p class='checkout__total-final'>Total a pagar: <strong data-total-pagar>" +
-          escapar(textoTotal(dados.subtotal, taxa, consultar)) +
-          "</strong></p>"
-      );
-    } else if (estado.geoFalhou) {
-      partes.push(
-        "<p>Entrega: <strong>será confirmada no WhatsApp</strong></p>"
-      );
-      partes.push(
-        "<p class='checkout__nota'>Não localizamos o ponto no mapa. Escolha a faixa à mão ou siga: a taxa de entrega será confirmada no WhatsApp.</p>"
-      );
-    } else {
-      partes.push(
-        "<p>Entrega: <strong>será confirmada no WhatsApp</strong></p>"
-      );
-      partes.push(
-        "<p class='checkout__nota'>Calcule a entrega para ver a taxa e o total a pagar, ou siga: a taxa será confirmada no WhatsApp.</p>"
-      );
-    }
-    preencher(partes.join(""));
+    var nota = typeof TAXA_ENTREGA_NOTA === "string" && TAXA_ENTREGA_NOTA
+      ? TAXA_ENTREGA_NOTA
+      : "Taxa de entrega: a combinar pelo WhatsApp (varia conforme a localização e o horário)";
+    preencher(
+      sub +
+        "<p class='checkout__nota' data-taxa-nota>" + escapar(nota) + "</p>" +
+        total
+    );
   }
 
   function montarMensagem() {
@@ -537,6 +501,9 @@
         linhas.push(
           (ponto.precisao === "localizacao" ? "Localização atual no mapa: " : "Ponto no mapa: ") + linkDoPonto(ponto)
         );
+      } else if (estado.rua.trim()) {
+        var busca = [estado.rua.trim(), numTexto, estado.bairro.trim(), "Manaus", "AM"].filter(Boolean).join(", ");
+        linhas.push("Mapa: https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(busca));
       }
     }
     if (estado.observacao && estado.observacao.trim()) {
@@ -557,24 +524,12 @@
       ? (typeof precoRotulo === "function" ? precoRotulo(null) : "Preço a consultar")
       : formatarReaisMsg(dados.subtotal)));
     if (estado.modo === "delivery") {
-      var srv = servico();
-      var taxa = taxaCentavos();
-      if (estado.distancia && srv) linhas.push("Distância: " + srv.textoDistancia(estado.distancia));
-      if (taxa != null) {
-        var det = estado.veiculo === "carro" ? "carro" : "moto";
-        if (estado.faixa) {
-          det += ", " + estado.faixa.rotulo;
-          if (estado.faixaManual) det += ", escolhida à mão";
-        }
-        linhas.push("Entrega (" + det + "): " + formatarReaisMsg(taxa));
-        linhas.push("Total: " + textoTotalMsg(dados.subtotal, taxa, dados.consultar || dados.subtotal == null));
-      } else {
-        linhas.push("Entrega: a confirmar no WhatsApp");
-        linhas.push("Total: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
-      }
-    } else {
-      linhas.push("Total: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
+      var nota = typeof TAXA_ENTREGA_NOTA === "string" && TAXA_ENTREGA_NOTA
+        ? TAXA_ENTREGA_NOTA
+        : "Taxa de entrega: a combinar pelo WhatsApp (varia conforme a localização e o horário)";
+      linhas.push(nota);
     }
+    linhas.push("Total: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
     return linhas.join("\n");
   }
 
@@ -996,11 +951,10 @@
         escapar(r.rotulo || r.label || "") +
         (r.bairro ? "" : " (bairro não identificado)") +
         "</p>" +
-        "<p class='checkout__ajuda'>A taxa usa o ponto da sua localização. Se a entrega for em outro endereço, digite-o e toque em Calcular entrega.</p>";
+        "<p class='checkout__ajuda'>O link do mapa na mensagem usa este ponto. Se a entrega for em outro endereço, digite a rua e o bairro.</p>";
     } else {
       box.innerHTML =
-        "<p class='checkout__resultado-texto'>Recebemos a sua localização, mas não achamos o nome da rua. A taxa foi calculada pelo ponto. Complete rua, número e bairro nos campos.</p>" +
-        "<p class='checkout__ajuda'>Se a entrega for em outro endereço, digite-o e toque em Calcular entrega.</p>";
+        "<p class='checkout__resultado-texto'>Recebemos a sua localização, mas não achamos o nome da rua. Complete rua e bairro nos campos. O link do mapa usa o ponto recebido.</p>";
     }
   }
 
@@ -1056,20 +1010,15 @@
         }
         setErro($("[data-erro-endereco]"), "");
         mostrarResultadoLocal(r);
-        setStatus("Calculando a distância até a sua localização…");
-        return aplicarDestino(ponto, {
-          seq: seq,
-          manterStatus: true,
-          prefixoStatus: r ? "Localização usada." : "Localização usada, sem o nome da rua.",
-          rolarPara: "endereco",
-        }).then(function () {
-          if (seq !== calcSeq) return;
-          atualizarLinkWhatsApp();
-        });
+        estado.geoFalhou = !r;
+        setStatus(r ? "Localização usada. Confira a rua e o bairro." : "Localização usada, sem o nome da rua. Complete os campos.");
+        atualizarTotais();
+        atualizarLinkWhatsApp();
+        rolarAteEndereco();
       })
       .catch(function () {
         if (seq !== calcSeq) return;
-        setStatus("Não deu para calcular a distância agora. Escolha a faixa à mão ou siga: a taxa será confirmada no WhatsApp.", "erro");
+        setStatus("Não deu para buscar o endereço agora. Digite a rua e o bairro.", "erro");
       })
       .then(function () {
         geoOcupado(false);

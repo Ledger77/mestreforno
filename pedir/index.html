@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Mini pizzas para o lanche em Compensa, Manaus/AM. Bandeja com 5, um sabor só, por R$ 6,00. Peça pelo site ou pelo WhatsApp.">
+  <meta name="theme-color" content="#000000">
+  <link rel="canonical" href="https://ledger77.github.io/mestreforno/pedir/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Mestre Forno">
+  <meta property="og:url" content="https://ledger77.github.io/mestreforno/pedir/">
+  <meta property="og:title" content="Mestre Forno — peça mini pizzas">
+  <meta property="og:description" content="Bandeja com 5 mini pizzas, um sabor só, por R$ 6,00. Assada ou pré-assada. Entrega ou retirada em Compensa.">
+  <meta property="og:image" content="https://ledger77.github.io/mestreforno/assets/og-1200x630.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mestre Forno: monograma MF branco com chapéu de chef amarelo, e uma bandeja com cinco mini pizzas de calabresa.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mestre Forno — peça mini pizzas">
+  <meta name="twitter:description" content="Bandeja com 5 mini pizzas por R$ 6,00. Peça pelo site ou pelo WhatsApp.">
+  <meta name="twitter:image" content="https://ledger77.github.io/mestreforno/assets/og-1200x630.jpg">
+  <title>Pedir — Mestre Forno</title>
+  <link rel="icon" href="../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="../assets/favicon-32.png" sizes="32x32">
+  <link rel="preload" href="../assets/fonts/montserrat-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" type="image/webp" href="../assets/foto/pedir-800.webp">
+  <style>
+    @font-face {
+      font-family: "Montserrat";
+      font-style: normal;
+      font-weight: 800;
+      font-display: swap;
+      src: url("../assets/fonts/montserrat-800.woff2") format("woff2");
+    }
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #000; color: #fff; }
+    body {
+      min-height: 100svh;
+      font-family: "Montserrat", "Segoe UI", system-ui, sans-serif;
+      font-weight: 800;
+    }
+    .pedir {
+      width: min(28rem, calc(100% - 2rem));
+      margin: 0 auto;
+      min-height: 100svh;
+      padding: max(1rem, env(safe-area-inset-top)) 0 max(1rem, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.75rem;
+    }
+    .logo { width: min(16rem, 78vw); height: auto; }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 1rem + 2vw, 1.75rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .linha {
+      margin: 0;
+      max-width: 28ch;
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.4;
+      color: #f4f2ee;
+    }
+    .foto {
+      width: min(100%, 18rem);
+      height: min(32svh, 16rem);
+      object-fit: cover;
+      object-position: center;
+      border-radius: 1.25rem;
+      background: #171411;
+    }
+    .acoes {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3.5rem;
+      padding: 0.85rem 1.1rem;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      font: inherit;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+    }
+    .btn--yellow { background: #ffc629; color: #000; }
+    .btn--ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,0.75); }
+    .redes {
+      display: flex;
+      gap: 1.25rem;
+      margin: 0.25rem 0 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .redes a { color: #ffc629; }
+  </style>
+</head>
+<body>
+  <main class="pedir">
+    <img class="logo" src="../assets/mestreforno_horizontal_transparente.svg" width="292" height="48" alt="Mestre Forno">
+    <h1>Mini pizzas para o lanche</h1>
+    <p class="linha">Bandeja com 5, um sabor só, por R$ 6,00. Assada ou pré-assada. Compensa, Manaus/AM.</p>
+    <picture>
+      <source type="image/webp" srcset="../assets/foto/pedir-800.webp">
+      <img class="foto" src="../assets/foto/pedir-800.jpg" width="800" height="800" alt="Cinco mini pizzas de calabresa.">
+    </picture>
+    <div class="acoes">
+      <a class="btn btn--yellow" href="../#cardapio">Fazer pedido pelo site</a>
+      <a class="btn btn--ghost" href="https://wa.me/5592992795611?text=Ol%C3%A1%2C%20Mestre%20Forno!%20Quero%20pedir%20mini%20pizzas." target="_blank" rel="noopener noreferrer">Pedir pelo WhatsApp</a>
+    </div>
+    <p class="redes">
+      <a href="https://instagram.com/mestreforno" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://www.tiktok.com/@mestreforno" target="_blank" rel="noopener noreferrer">TikTok</a>
+    </p>
+  </main>
+</body>
+</html>

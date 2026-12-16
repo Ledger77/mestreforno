@@ -69,18 +69,17 @@
   function lotesValidos(lista) {
     var out = [];
     var vistos = {};
+    var max = typeof BANDEJA !== "undefined" && BANDEJA ? BANDEJA.quantidadeMaxima : 30;
     (lista || []).forEach(function (lote) {
       var v = typeof miniPizzaValidar === "function" ? miniPizzaValidar(lote) : null;
       if (!v || !v.ok) return;
-      var chave = miniPizzaChave(v.tamanho, v.sabores);
+      var chave = bandejaChave(v.formato, v.sabor);
       if (vistos[chave] != null) {
-        out[vistos[chave]].quantidade += v.quantidade;
-        var max = typeof MINI_PIZZA !== "undefined" && MINI_PIZZA ? MINI_PIZZA.quantidadeMaxima : 500;
-        if (out[vistos[chave]].quantidade > max) out[vistos[chave]].quantidade = max;
+        out[vistos[chave]].quantidade = Math.min(out[vistos[chave]].quantidade + v.quantidade, max);
         return;
       }
       vistos[chave] = out.length;
-      out.push({ tamanho: v.tamanho, sabores: v.sabores.slice(), quantidade: v.quantidade });
+      out.push({ formato: v.formato, sabor: v.sabor, quantidade: v.quantidade });
     });
     return out;
   }
@@ -98,8 +97,8 @@
         try { localStorage.removeItem(STORAGE); } catch (e) {}
         return { lotes: [] };
       }
-      // Formato antigo (mapa de salgados/pizzas): não reabre no cardápio novo.
-      if (dados.v !== 2 || !Array.isArray(dados.lotes)) {
+      // v2 era lote de 7/15 cm. v3 é bandeja (sabor + formato).
+      if (dados.v !== 3 || !Array.isArray(dados.lotes)) {
         try { localStorage.removeItem(STORAGE); } catch (e) {}
         return { lotes: [] };
       }
@@ -118,7 +117,7 @@
       }
       localStorage.setItem(
         STORAGE,
-        JSON.stringify({ v: 2, em: Date.now(), lotes: lotes })
+        JSON.stringify({ v: 3, em: Date.now(), lotes: lotes })
       );
     } catch (e) {}
   }
@@ -148,19 +147,29 @@
       });
       document.querySelectorAll("[data-header-pedido]").forEach(function (el) {
         el.hidden = n === 0;
-        el.setAttribute("aria-label", n ? ("Pedido, " + n + (n === 1 ? " unidade" : " unidades")) : "Pedido");
+        el.setAttribute("aria-label", n ? ("Pedido, " + n + (n === 1 ? " bandeja" : " bandejas")) : "Pedido");
       });
       if (rotulo) {
         rotulo.textContent = n
-          ? n + (n === 1 ? " unidade escolhida" : " unidades escolhidas")
+          ? n + (n === 1 ? " bandeja" : " bandejas")
           : "Nenhum item ainda";
       }
       if (subEl) {
         subEl.hidden = n === 0;
         if (!n) subEl.textContent = "";
-        else if (resumo.consultar) subEl.textContent = precoRotulo(null);
         else subEl.textContent = "Subtotal " + formatarReais(resumo.subtotal);
       }
+      document.querySelectorAll("[data-bandeja-qtd]").forEach(function (el) {
+        var id = el.getAttribute("data-bandeja-qtd");
+        var q = 0;
+        var i;
+        for (i = 0; i < pedido.lotes.length; i++) {
+          if (bandejaChave(pedido.lotes[i].formato, pedido.lotes[i].sabor) === id) q = pedido.lotes[i].quantidade;
+        }
+        el.textContent = String(q);
+        var card = el.closest && el.closest(".item");
+        if (card) card.classList.toggle("is-escolhido", q > 0);
+      });
       if (bar) {
         bar.classList.toggle("tem-itens", n > 0);
         bar.hidden = n === 0;
@@ -184,16 +193,23 @@
     function indiceLote(id) {
       var i;
       for (i = 0; i < pedido.lotes.length; i++) {
-        if (miniPizzaChave(pedido.lotes[i].tamanho, pedido.lotes[i].sabores) === id) return i;
+        if (bandejaChave(pedido.lotes[i].formato, pedido.lotes[i].sabor) === id) return i;
       }
       return -1;
     }
 
     function mudar(id, delta) {
       var i = indiceLote(id);
-      if (i < 0) return;
-      var passo = typeof MINI_PIZZA !== "undefined" && MINI_PIZZA ? MINI_PIZZA.passo : 50;
-      var max = typeof MINI_PIZZA !== "undefined" && MINI_PIZZA ? MINI_PIZZA.quantidadeMaxima : 500;
+      var passo = typeof BANDEJA !== "undefined" && BANDEJA ? BANDEJA.passo : 1;
+      var max = typeof BANDEJA !== "undefined" && BANDEJA ? BANDEJA.quantidadeMaxima : 30;
+      if (i < 0) {
+        if (delta <= 0) return;
+        var partes = String(id).split(":");
+        var formato = partes[0].replace(/^bandeja-/, "");
+        var sabor = partes[1];
+        adicionarLote({ formato: formato, sabor: sabor, quantidade: passo });
+        return;
+      }
       var atual = (Number(pedido.lotes[i].quantidade) || 0) + delta * passo;
       if (atual < passo) pedido.lotes.splice(i, 1);
       else pedido.lotes[i].quantidade = Math.min(atual, max);
@@ -205,13 +221,13 @@
     function adicionarLote(lote) {
       var v = miniPizzaValidar(lote);
       if (!v.ok) return v;
-      var id = miniPizzaChave(v.tamanho, v.sabores);
+      var id = bandejaChave(v.formato, v.sabor);
       var i = indiceLote(id);
-      var max = typeof MINI_PIZZA !== "undefined" && MINI_PIZZA ? MINI_PIZZA.quantidadeMaxima : 500;
+      var max = typeof BANDEJA !== "undefined" && BANDEJA ? BANDEJA.quantidadeMaxima : 30;
       if (i >= 0) {
         pedido.lotes[i].quantidade = Math.min(pedido.lotes[i].quantidade + v.quantidade, max);
       } else {
-        pedido.lotes.push({ tamanho: v.tamanho, sabores: v.sabores.slice(), quantidade: v.quantidade });
+        pedido.lotes.push({ formato: v.formato, sabor: v.sabor, quantidade: v.quantidade });
       }
       gravarPedido(pedido);
       atualizarControles();
@@ -240,7 +256,7 @@
     window.MF = window.MF || {};
     MF.lerPedido = function () {
       return { lotes: (pedido.lotes || []).map(function (l) {
-        return { tamanho: l.tamanho, sabores: l.sabores.slice(), quantidade: l.quantidade };
+        return { formato: l.formato, sabor: l.sabor, quantidade: l.quantidade };
       }) };
     };
     MF.alterarItem = function (id, delta) {
@@ -475,108 +491,45 @@
   }
 
 
-  function iniciarLote() {
-    var form = document.querySelector("[data-lote]");
-    if (!form || typeof MINI_PIZZA === "undefined" || !MINI_PIZZA) return;
-    var passo = MINI_PIZZA.passo || 50;
-    var min = MINI_PIZZA.pedidoMinimo || 50;
-    var max = MINI_PIZZA.quantidadeMaxima || 500;
-    var estado = { tamanho: "", quantidade: min };
-    var qEl = form.querySelector("[data-lote-qtd]");
-    var erroEl = form.querySelector("[data-lote-erro]");
-    var passoEl = form.querySelector("[data-lote-passo]");
-
-    function setErro(msg) {
-      if (!erroEl) return;
-      erroEl.hidden = !msg;
-      erroEl.textContent = msg || "";
-    }
-
-    function saboresEscolhidos() {
-      return Array.prototype.map.call(form.querySelectorAll('input[name="sabor"]:checked'), function (el) {
-        return el.value;
+  /*
+    Aplica FOTOS_FORMATO. O HTML já nasce na suposição isopor=assada
+    e prato=pré-assada. Se o objeto mudar, os src acompanham.
+  */
+  function aplicarFotosFormato() {
+    var map = typeof FOTOS_FORMATO !== "undefined" ? FOTOS_FORMATO : null;
+    if (!map) return;
+    document.querySelectorAll("[data-foto-formato]").forEach(function (pic) {
+      var formato = pic.getAttribute("data-foto-formato");
+      var recipiente = map[formato];
+      if (!recipiente) return;
+      var trocar = function (url) {
+        return String(url || "").replace(/\/(isopor|prato)-/g, "/" + recipiente + "-");
+      };
+      pic.querySelectorAll("source").forEach(function (source) {
+        var set = source.getAttribute("srcset");
+        if (set) source.setAttribute("srcset", trocar(set));
       });
-    }
-
-    function pintar() {
-      document.querySelectorAll("[data-tamanho]").forEach(function (card) {
-        card.classList.toggle("is-ativo", card.getAttribute("data-tamanho") === estado.tamanho);
-      });
-      if (qEl) qEl.textContent = String(estado.quantidade);
-      document.querySelectorAll("[data-lote-figura]").forEach(function (fig) {
-        fig.hidden = fig.getAttribute("data-lote-figura") !== estado.tamanho;
-      });
-      if (passoEl && estado.tamanho) {
-        var t = miniPizzaTamanho(estado.tamanho);
-        passoEl.textContent = "Lote de mini pizza " + (t ? t.nome : estado.tamanho) + ": sabores e quantidade";
+      var img = pic.querySelector("img");
+      if (img) {
+        img.src = trocar(img.getAttribute("src"));
       }
-    }
-
-    function abrir(tamanho) {
-      if (!miniPizzaTamanho(tamanho)) return;
-      estado.tamanho = tamanho;
-      if (estado.quantidade < min) estado.quantidade = min;
-      form.hidden = false;
-      setErro("");
-      pintar();
-      try {
-        form.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      } catch (e) {}
-      var primeiro = form.querySelector('input[name="sabor"]');
-      if (primeiro) primeiro.focus();
-    }
-
-    document.querySelectorAll("[data-abrir-lote]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        abrir(btn.getAttribute("data-abrir-lote"));
-      });
-    });
-
-    var menos = form.querySelector("[data-lote-menos]");
-    var mais = form.querySelector("[data-lote-mais]");
-    if (menos) menos.addEventListener("click", function () {
-      estado.quantidade = Math.max(min, estado.quantidade - passo);
-      pintar();
-    });
-    if (mais) mais.addEventListener("click", function () {
-      estado.quantidade = Math.min(max, estado.quantidade + passo);
-      pintar();
-    });
-
-    var add = form.querySelector("[data-lote-adicionar]");
-    if (add) add.addEventListener("click", function () {
-      var v = miniPizzaValidar({ tamanho: estado.tamanho, sabores: saboresEscolhidos(), quantidade: estado.quantidade });
-      if (!v.ok) {
-        setErro(v.erro);
-        return;
-      }
-      if (!window.MF || typeof MF.adicionarLote !== "function") {
-        setErro("Não foi possível adicionar. Recarregue a página e tente de novo.");
-        return;
-      }
-      var ok = MF.adicionarLote(v);
-      if (!ok || !ok.ok) {
-        setErro((ok && ok.erro) || "Não foi possível adicionar este lote.");
-        return;
-      }
-      setErro("");
-    });
-
-    form.addEventListener("change", function (ev) {
-      if (ev.target && ev.target.name === "sabor") setErro("");
-    });
-
-    document.querySelectorAll("[data-preco-tamanho]").forEach(function (el) {
-      var id = el.getAttribute("data-preco-tamanho");
-      var visivel = el.querySelector(".sr-only");
-      var texto = precoRotulo(precoDoTamanho(id));
-      el.innerHTML = (visivel ? '<span class="sr-only">Preço: </span>' : "") + texto;
     });
   }
 
+  function iniciarBandejas() {
+    document.addEventListener("click", function (ev) {
+      var mais = ev.target.closest && ev.target.closest("[data-bandeja-mais]");
+      var menos = ev.target.closest && ev.target.closest("[data-bandeja-menos]");
+      var id = mais ? mais.getAttribute("data-bandeja-mais") : menos ? menos.getAttribute("data-bandeja-menos") : "";
+      if (!id || !window.MF || typeof MF.alterarItem !== "function") return;
+      MF.alterarItem(id, mais ? 1 : -1);
+    });
+  }
+
+  aplicarFotosFormato();
   aplicarWhatsAppGenerico();
   iniciarPedido();
-  iniciarLote();
+  iniciarBandejas();
   iniciarMenu();
   iniciarVideos();
   marcarAno();

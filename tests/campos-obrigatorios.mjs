@@ -11,18 +11,10 @@ const ok = (n, p, d = "") => {
 };
 
 
-async function adicionarLoteMinimo(page, tamanho = "15cm", sabores = ["calabresa"]) {
-  const abrir = page.locator(`[data-abrir-lote="${tamanho}"]`).first();
-  await abrir.scrollIntoViewIfNeeded();
-  await abrir.click();
-  await page.locator("[data-lote]").waitFor({ state: "visible" });
-  for (const box of await page.locator('input[name="sabor"]').all()) {
-    await box.uncheck();
-  }
-  for (const s of sabores) {
-    await page.locator(`#sabor-${s}`).check();
-  }
-  await page.locator("[data-lote-adicionar]").click();
+async function adicionarLoteMinimo(page) {
+  const btn = page.locator('[data-bandeja-mais="bandeja-assada:calabresa"]');
+  await btn.scrollIntoViewIfNeeded();
+  await btn.click();
   await page.waitForFunction(() => document.documentElement.classList.contains("tem-pedido"));
 }
 
