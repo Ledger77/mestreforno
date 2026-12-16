@@ -136,13 +136,13 @@ const PRECO = {
   e troca o src se os valores mudarem.
 
   Arquivo de origem (15/12/2026), um por sabor e recipiente:
-    isopor-presunto   20261215_204111
+    isopor-presunto   20261215_204202
     isopor-mussarela  20261215_204139
-    isopor-mista      20261215_204202
+    isopor-mista      20261215_204111
     isopor-calabresa  20261215_204426
     prato-mussarela   20261215_210514
-    prato-mista       20261215_210820
-    prato-presunto    20261215_210922
+    prato-mista       20261215_210922
+    prato-presunto    20261215_210820
     prato-calabresa   20261215_211156
 */
 const FOTOS_FORMATO = {
