@@ -120,14 +120,14 @@ const PRECO = {
 };
 
 /*
-  FOTOS — único lugar da suposição recipiente → formato.
-  -------------------------------------------------------
-  Ainda NÃO confirmado pela casa. Por enquanto:
-    assada     = isopor  (bandeja branca)
-    pre-assada = prato   (prato de papel)
+  FOTOS — único lugar do par recipiente → formato.
+  ------------------------------------------------
+  Confirmado pela casa:
+    assada     = prato   (prato de papel)
+    pre-assada = isopor  (bandeja branca)
   Para inverter, troque só os dois valores abaixo.
   Os arquivos são assets/foto/{isopor|prato}-{sabor}-{600|320}.{jpg|webp}.
-  O HTML já aponta para essa suposição; o main.js relê este objeto
+  O HTML nasce com este par; o main.js relê este objeto
   e troca o src se os valores mudarem.
 
   Arquivo de origem (15/12/2026), um por sabor e recipiente:
@@ -141,8 +141,8 @@ const PRECO = {
     prato-calabresa   20261215_211156
 */
 const FOTOS_FORMATO = {
-  assada: "isopor",
-  "pre-assada": "prato",
+  assada: "prato",
+  "pre-assada": "isopor",
 };
 
 const BANDEJA = {
@@ -162,7 +162,7 @@ const BANDEJA = {
     {
       id: "pre-assada",
       nome: "Pré-assada",
-      texto: "Para aquecer em casa no forno ou no micro-ondas. No micro-ondas, passe para um prato.",
+      texto: "Para aquecer em casa no forno ou no micro-ondas. No micro-ondas, passe as mini pizzas para um prato.",
     },
   ],
 };

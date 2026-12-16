@@ -492,8 +492,8 @@
 
 
   /*
-    Aplica FOTOS_FORMATO. O HTML já nasce na suposição isopor=assada
-    e prato=pré-assada. Se o objeto mudar, os src acompanham.
+    Aplica FOTOS_FORMATO. O HTML já nasce com prato = assada
+    e isopor = pré-assada. Se o objeto mudar, os src acompanham.
   */
   function aplicarFotosFormato() {
     var map = typeof FOTOS_FORMATO !== "undefined" ? FOTOS_FORMATO : null;

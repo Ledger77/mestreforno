@@ -20,7 +20,7 @@ O único produto é a bandeja de mini pizza: 5 unidades, um sabor só, R$ 6,00. 
 
 Formatos: assada (pronta para comer) e pré-assada (aquecer no forno ou no micro-ondas; no micro-ondas, passar para um prato).
 
-A suposição de qual foto é assada ou pré-assada fica só em `FOTOS_FORMATO` (`assada: "isopor"`, `"pre-assada": "prato"`). Troque esses dois valores para inverter.
+O par foto/formato fica só em `FOTOS_FORMATO` (`assada: "prato"`, `"pre-assada": "isopor"`). Troque esses dois valores para inverter.
 
 ## Teste das mini pizzas
 

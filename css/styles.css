@@ -1026,8 +1026,8 @@ html.nav-open body {
   color: var(--tinta-600);
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
   overflow: hidden;
 }
 
@@ -1149,8 +1149,8 @@ html.nav-open body {
     margin-top: 0.2rem;
     font-size: 0.8125rem;
     line-height: 1.35;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
   }
 
   .item .price {
