@@ -121,7 +121,7 @@ const ENTREGA = {
 
 
 /*
-  Único produto: bandeja com 5 mini pizzas, um sabor só.
+  Único produto: bandeja com 5 mini pizzas, um sabor por bandeja.
   Preço em CENTAVOS, sempre por bandeja (600 = R$ 6,00).
   Nunca mostre preço por pizza.
 */
@@ -188,7 +188,7 @@ const BANDEJA = {
     {
       id: "pre-assada",
       nome: "Pré-assada",
-      texto: "Para aquecer em casa no forno ou no micro-ondas. No micro-ondas, passe as mini pizzas para um prato.",
+      texto: "Para aquecer em casa no forno ou no micro-ondas.",
     },
   ],
 };
