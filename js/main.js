@@ -175,6 +175,13 @@
         bar.hidden = n === 0;
       }
       document.documentElement.classList.toggle("tem-pedido", n > 0);
+      document.querySelectorAll(".cta-row [data-abre-checkout]").forEach(function (el) {
+        el.hidden = n === 0;
+      });
+      var peca = document.querySelector("[data-peca]");
+      if (peca) {
+        peca.setAttribute("aria-label", n ? "Abrir o pedido" : "Peça pelo WhatsApp");
+      }
 
       document.dispatchEvent(
         new CustomEvent("mf:pedido-atualizado", { detail: { pedido: pedido, n: n, lotes: lotesN, subtotal: resumo.subtotal, consultar: resumo.consultar } })
@@ -278,6 +285,15 @@
     MF.formatarReais = formatarReais;
     MF.precoRotulo = precoRotulo;
     MF.urlWhatsApp = urlWhatsApp;
+
+    var peca = document.querySelector("[data-peca]");
+    if (peca) {
+      peca.addEventListener("click", function (ev) {
+        if (!document.documentElement.classList.contains("tem-pedido")) return;
+        ev.preventDefault();
+        if (window.MF && typeof MF.abrirCheckout === "function") MF.abrirCheckout(peca);
+      });
+    }
 
     atualizarControles();
   }

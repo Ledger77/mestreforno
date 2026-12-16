@@ -47,20 +47,25 @@ const RETIRADA = {
   Semana: 0 = domingo, 1 = segunda, … 6 = sábado.
   abre/fecha no formato HH:MM (24h). Se mudar, atualize também
   o openingHoursSpecification do JSON-LD em index.html.
-  exemplo: true enquanto forem horários fictícios de teste.
+  exemplo: false quando os horários são os da casa.
+  resumo: frases mostradas no site (o cálculo de aberto/fechado usa semana).
 */
 const HORARIOS = {
   fuso: "America/Manaus",
-  exemplo: true,
+  exemplo: false,
   fechandoMinutos: 60,
+  resumo: [
+    "Segunda, terça, quinta, sexta e sábado, das 10h às 21h",
+    "Quarta e domingo, das 10h às 17h",
+  ],
   semana: {
-    0: { abre: "08:00", fecha: "17:00" },
-    1: { abre: "08:00", fecha: "20:00" },
-    2: { abre: "08:00", fecha: "20:00" },
-    3: { abre: "08:00", fecha: "20:00" },
-    4: { abre: "08:00", fecha: "20:00" },
-    5: { abre: "08:00", fecha: "20:00" },
-    6: { abre: "08:00", fecha: "17:00" },
+    0: { abre: "10:00", fecha: "17:00" },
+    1: { abre: "10:00", fecha: "21:00" },
+    2: { abre: "10:00", fecha: "21:00" },
+    3: { abre: "10:00", fecha: "17:00" },
+    4: { abre: "10:00", fecha: "21:00" },
+    5: { abre: "10:00", fecha: "21:00" },
+    6: { abre: "10:00", fecha: "21:00" },
   },
 };
 

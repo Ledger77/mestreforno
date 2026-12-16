@@ -153,16 +153,19 @@ for (const [w, h, tag] of [[360, 800, "360"], [390, 844, "390"], [412, 915, "412
   }));
   const aviso = bloco.locator("[data-checkout-faltando]");
   const wa = bloco.locator("[data-checkout-wa]");
-  ok("retirada: aviso pede Primeiro nome", (await aviso.innerText()).trim() === "Falta preencher: Primeiro nome");
+  ok("retirada: aviso pede Nome", (await aviso.innerText()).trim() === "Falta preencher: Nome");
   ok("retirada: botão bloqueado", await wa.getAttribute("aria-disabled") === "true");
   await wa.click({ force: true });
   ok("retirada: foco no nome", await page.evaluate(() => document.activeElement?.id === "nome-retirada"));
-  await page.fill("#nome-retirada", "Gabriel Silva");
+  await page.fill("#nome-retirada", "José");
   await page.waitForTimeout(100);
-  ok("retirada: nome com sobrenome pede correção", /Falta corrigir: Primeiro nome/.test(await aviso.innerText()), await aviso.innerText());
-  await page.fill("#nome-retirada", "Gabriel");
+  ok("retirada: nome acentuado libera", (await wa.getAttribute("aria-disabled")) !== "true", await aviso.innerText());
+  await page.fill("#nome-retirada", "Maria Clara");
   await page.waitForTimeout(100);
-  ok("retirada: botão libera só com o primeiro nome", (await wa.getAttribute("aria-disabled")) !== "true" && await aviso.isHidden());
+  ok("retirada: nome composto libera", (await wa.getAttribute("aria-disabled")) !== "true" && await aviso.isHidden(), await aviso.innerText());
+  await page.fill("#nome-retirada", "123");
+  await page.waitForTimeout(100);
+  ok("retirada: nome inválido pede correção", /Falta corrigir: Nome/.test(await aviso.innerText()), await aviso.innerText());
   await ctx.close();
 }
 

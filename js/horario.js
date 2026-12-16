@@ -119,7 +119,7 @@
         prox.quando +
         " às " +
         prox.hora +
-        " · você ainda pode montar o pedido e enviar como encomenda no WhatsApp";
+        ".";
     }
 
     return {
@@ -131,6 +131,8 @@
   }
 
   function linhasGrade() {
+    var resumo = cfgHorarios().resumo;
+    if (resumo && resumo.length) return resumo.slice();
     var semana = cfgHorarios().semana || {};
     var ordem = [1, 2, 3, 4, 5, 6, 0];
     var grupos = [];

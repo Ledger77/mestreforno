@@ -33,6 +33,7 @@
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="assets/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="assets/fonts/montserrat-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" type="image/webp" media="(max-width: 719px)" imagesrcset="assets/foto/hero-mobile-720.webp 720w, assets/foto/hero-mobile-1080.webp 1080w" imagesizes="100vw">
   <link rel="preload" as="image" type="image/webp" media="(min-width: 720px)" imagesrcset="assets/foto/hero-desktop-960.webp 960w, assets/foto/hero-desktop-1600.webp 1600w" imagesizes="100vw">
@@ -96,14 +97,14 @@
     "openingHoursSpecification": [
       {
         "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        "opens": "08:00",
-        "closes": "20:00"
+        "dayOfWeek": ["Monday", "Tuesday", "Thursday", "Friday", "Saturday"],
+        "opens": "10:00",
+        "closes": "21:00"
       },
       {
         "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Saturday", "Sunday"],
-        "opens": "08:00",
+        "dayOfWeek": ["Wednesday", "Sunday"],
+        "opens": "10:00",
         "closes": "17:00"
       }
     ]
@@ -152,7 +153,7 @@
         Pedido
       </button>
 
-      <a class="btn btn--yellow header-cta" data-whatsapp href="https://wa.me/5592992795611?text=Ol%C3%A1%2C%20Mestre%20Forno!%20Quero%20fazer%20um%20pedido." target="_blank" rel="noopener noreferrer">
+      <a class="btn btn--yellow header-cta" data-whatsapp data-peca href="https://wa.me/5592992795611?text=Ol%C3%A1%2C%20Mestre%20Forno!%20Quero%20fazer%20um%20pedido." target="_blank" rel="noopener noreferrer" aria-label="Peça pelo WhatsApp">
         <svg aria-hidden="true"><use href="#i-wa"></use></svg>
         <span class="cta-s">Peça</span>
         <span class="cta-l">Peça pelo WhatsApp</span>
@@ -196,22 +197,22 @@
         <div class="section-head">
           <h2 id="titulo-cardapio">Cardápio</h2>
           <div class="section-head__texto">
-            <p class="lead">Quatro sabores, assada ou pré-assada. O preço é da bandeja. O pedido aparece na barra embaixo.</p>
+            <p class="lead">R$ 6,00 a bandeja, com 5 mini pizzas de um sabor só.</p>
           </div>
         </div>
         <div class="loja-info" data-loja-info>
           <div class="loja-status" data-loja-status data-estado="fechado">
             <span class="loja-status__dot" aria-hidden="true"></span>
-            <p class="loja-status__texto" data-loja-status-texto aria-live="polite">Horário de exemplo: segunda a sexta, das 8h às 20h. Sábado e domingo, das 8h às 17h. Fora do horário, você ainda pode montar o pedido e enviar como encomenda no WhatsApp.</p>
+            <p class="loja-status__texto" data-loja-status-texto aria-live="polite">Segunda, terça, quinta, sexta e sábado, das 10h às 21h. Quarta e domingo, das 10h às 17h.</p>
           </div>
           <details class="loja-horarios">
-            <summary>Ver horários <span data-horario-exemplo>(horários de exemplo)</span></summary>
+            <summary>Horários e pagamento</summary>
             <ul data-horario-lista>
-              <li>Segunda a sexta, das 8h às 20h</li>
-              <li>Sábado e domingo, das 8h às 17h</li>
+              <li>Segunda, terça, quinta, sexta e sábado, das 10h às 21h</li>
+              <li>Quarta e domingo, das 10h às 17h</li>
             </ul>
+            <p class="loja-pagamento" data-pagamento-texto>Na entrega, somente Pix, pago antes e combinado no WhatsApp. Na retirada, Pix ou dinheiro.</p>
           </details>
-          <p class="loja-pagamento" data-pagamento-texto>Na entrega, somente Pix, pago antes e combinado no WhatsApp. Na retirada, Pix ou dinheiro.</p>
         </div>
         <div class="cardapio-busca-wrap" hidden>
           <form class="cardapio-busca" data-busca role="search" aria-label="Buscar no cardápio">
@@ -230,8 +231,7 @@
         <div class="cardapio__lista" data-cardapio>
           <div class="mini-pizzas" data-mini-pizzas>
             <div class="mini-regras">
-              <p>O cardápio é mini pizza. Cada bandeja traz <strong>5 mini pizzas de um sabor só</strong>, por <strong>R$ 6,00</strong>, e vem com 1 sachê de ketchup e 1 sachê de maionese.</p>
-              <p><strong>Assada</strong>: pronta para comer. <strong>Pré-assada</strong>: para aquecer em casa no forno ou no micro-ondas. No micro-ondas, passe as mini pizzas para um prato.</p>
+              <p>Bandeja com 5 mini pizzas. Assada, pronta para comer. Pré-assada: forno ou micro-ondas. No micro-ondas, passe para um prato. Com 1 sachê de ketchup e 1 de maionese.</p>
             </div>
             <ul class="menu-grid bandeja-grid">
               <li class="item">
@@ -474,8 +474,7 @@
           </article>
           <article class="panel">
             <h3>Horário</h3>
-            <p data-horario-grade>Segunda a sexta, das 8h às 20h. Sábado e domingo, das 8h às 17h.</p>
-            <p data-horario-exemplo>(horários de exemplo)</p>
+            <p data-horario-grade>Segunda, terça, quinta, sexta e sábado, das 10h às 21h. Quarta e domingo, das 10h às 17h.</p>
           </article>
           <article class="panel">
             <h3>Retirada</h3>
@@ -489,22 +488,16 @@
     <section class="assinatura on-dark" id="forno" aria-labelledby="titulo-forno">
       <div class="assinatura__media">
         <picture>
-              <source type="image/avif" srcset="assets/foto/forno-720.avif 720w, assets/foto/forno-1280.avif 1280w" sizes="100vw">
-              <source type="image/webp" srcset="assets/foto/forno-720.webp 720w, assets/foto/forno-1280.webp 1280w" sizes="100vw">
-              <img src="assets/foto/forno-720.jpg" width="1280" height="720" alt="Forno aceso, com uma pizza na pá entrando na labareda." loading="lazy" decoding="async">
+              <source type="image/webp" srcset="assets/foto/hero-desktop-960.webp 960w, assets/foto/hero-desktop-1600.webp 1600w" sizes="100vw">
+              <img src="assets/foto/hero-desktop-960.jpg" width="1600" height="900" alt="Cinco mini pizzas de calabresa sobre um prato." loading="lazy" decoding="async">
             </picture>
-        <video class="assinatura__video" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video>
         <div class="assinatura__shade"></div>
       </div>
       <div class="wrap assinatura__copy">
         <p class="eyebrow">O forno acende</p>
         <h2 id="titulo-forno">A brasa, o queijo, <span class="acento">o ponto</span></h2>
-        <p>Este é o momento da casa: o forno quente e o pedido saindo no ponto.</p>
+        <p>Este é o momento da casa: o forno quente e a mini pizza saindo no ponto.</p>
       </div>
-      <button type="button" class="video-toggle assinatura__toggle" data-video-toggle data-estado="tocando" aria-label="Pausar vídeo" hidden>
-        <svg class="video-toggle__pausa" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-pausa"></use></svg>
-        <svg class="video-toggle__play" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg>
-      </button>
     </section>
 
     <section class="section section--paper historia" id="historia" aria-labelledby="titulo-historia">
@@ -524,7 +517,7 @@
           </li>
           <li>
             <span class="historia__marco">Hoje</span>
-            <p>Nesse tempo, a família não parou. Aprimorou a coxinha, as frituras e as massas — e o Cláudio acumulou uma experiência que hoje também chega à pizza. Agora a Mestre Forno volta ao forno, em Manaus.</p>
+            <p>Nesse tempo, a família não parou. Aprimorou as massas e o ofício do forno. Hoje essa experiência chega à mini pizza, em Manaus.</p>
           </li>
         </ol>
         <figure class="historia__citacao">
@@ -537,34 +530,24 @@
       <div class="wrap historia-fotos">
         <figure class="historia-foto historia-foto--grande">
           <picture>
-              <source type="image/avif" srcset="assets/foto/familia-720.avif 720w, assets/foto/familia-1200.avif 1200w" sizes="(max-width: 859px) 100vw, 620px">
-              <source type="image/webp" srcset="assets/foto/familia-720.webp 720w, assets/foto/familia-1200.webp 1200w" sizes="(max-width: 859px) 100vw, 620px">
-              <img src="assets/foto/familia-720.jpg" width="1200" height="900" alt="Duas pessoas de costas, em uma cozinha, preparando massas ao lado do forno aceso." loading="lazy" decoding="async">
+              <source type="image/webp" srcset="assets/foto/prato-mussarela-600.webp 600w" sizes="(max-width: 859px) 100vw, 620px">
+              <img src="assets/foto/prato-mussarela-600.jpg" width="600" height="600" alt="Cinco mini pizzas de mussarela sobre um prato." loading="lazy" decoding="async">
             </picture>
-          <figcaption><span class="fig">Fig. 01</span> Massa sendo aberta ao lado do forno aceso (imagem ilustrativa).</figcaption>
+          <figcaption><span class="fig">Fig. 01</span> Mussarela assada.</figcaption>
         </figure>
-        <figure class="historia-foto historia-clip">
-          <div class="historia-clip__frame">
-            <picture>
-              <source type="image/avif" srcset="assets/foto/massas-720.avif 720w, assets/foto/massas-1200.avif 1200w" sizes="(max-width: 859px) 100vw, 360px">
-              <source type="image/webp" srcset="assets/foto/massas-720.webp 720w, assets/foto/massas-1200.webp 1200w" sizes="(max-width: 859px) 100vw, 360px">
-              <img src="assets/foto/massas-720.jpg" width="1200" height="900" alt="Duas pares de mãos preparando massa de pizza em uma mesa enfarinhada." loading="lazy" decoding="async">
-            </picture>
-            <video class="historia-clip__video" muted playsinline loop preload="none" tabindex="-1" aria-hidden="true" data-src="assets/video/preparo-massas.mp4"></video>
-            <button type="button" class="video-toggle historia-clip__toggle" data-video-toggle data-estado="tocando" aria-label="Pausar vídeo" hidden>
-              <svg class="video-toggle__pausa" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-pausa"></use></svg>
-              <svg class="video-toggle__play" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg>
-            </button>
-          </div>
-          <figcaption><span class="fig">Fig. 02</span> As massas, no capricho de sempre.</figcaption>
-        </figure>
-        <figure class="historia-foto historia-foto--fritura">
+        <figure class="historia-foto">
           <picture>
-              <source type="image/avif" srcset="assets/foto/fritura-720.avif 720w, assets/foto/fritura-1200.avif 1200w" sizes="(max-width: 859px) 100vw, 440px">
-              <source type="image/webp" srcset="assets/foto/fritura-720.webp 720w, assets/foto/fritura-1200.webp 1200w" sizes="(max-width: 859px) 100vw, 440px">
-              <img src="assets/foto/fritura-720.jpg" width="1200" height="900" alt="Mãos retirando coxinhas douradas de uma panela de óleo quente." loading="lazy" decoding="async">
+              <source type="image/webp" srcset="assets/foto/prato-mista-600.webp 600w" sizes="(max-width: 859px) 100vw, 360px">
+              <img src="assets/foto/prato-mista-600.jpg" width="600" height="600" alt="Cinco mini pizzas mistas, com calabresa, mussarela e presunto, sobre um prato." loading="lazy" decoding="async">
             </picture>
-          <figcaption><span class="fig">Fig. 03</span> A fritura no ponto, como a casa aprendeu com o tempo.</figcaption>
+          <figcaption><span class="fig">Fig. 02</span> Mista assada.</figcaption>
+        </figure>
+        <figure class="historia-foto">
+          <picture>
+              <source type="image/webp" srcset="assets/foto/prato-presunto-600.webp 600w" sizes="(max-width: 859px) 100vw, 440px">
+              <img src="assets/foto/prato-presunto-600.jpg" width="600" height="600" alt="Cinco mini pizzas de presunto sobre um prato." loading="lazy" decoding="async">
+            </picture>
+          <figcaption><span class="fig">Fig. 03</span> Presunto assado.</figcaption>
         </figure>
       </div>
     </section>
@@ -590,8 +573,7 @@
         <h2 class="footer__titulo">Endereço e horário</h2>
         <address class="footer__endereco">Rua Grande Cidade (antiga Rua Vinte e Cinco de Dezembro), nº 110 (antigo 836), Compensa 2, Manaus/AM, CEP 69035-650</address>
         <p><a class="mapa-link" href="https://www.google.com/maps/search/?api=1&query=R.+Vinte+e+Cinco+de+Dezembro,+140+-+Compensa,+Manaus+-+AM,+69035-540" target="_blank" rel="noopener noreferrer">Ver no Google Maps<span class="sr-only"> (abre em nova aba)</span></a></p>
-        <p data-horario-grade>Segunda a sexta, das 8h às 20h. Sábado e domingo, das 8h às 17h.</p>
-        <p class="footer__nota" data-horario-exemplo>(horários de exemplo)</p>
+        <p data-horario-grade>Segunda, terça, quinta, sexta e sábado, das 10h às 21h. Quarta e domingo, das 10h às 17h.</p>
       </div>
       <nav class="footer__col" aria-labelledby="rodape-legal">
         <h2 class="footer__titulo" id="rodape-legal">Legal</h2>
@@ -612,7 +594,7 @@
           <span class="carrinho__badge pedido-bar__badge" data-pedido-badge aria-hidden="true">0</span>
         </span>
         <div class="pedido-bar__textos">
-          <p class="pedido-bar__qtd" data-pedido-rotulo>Nenhum item ainda</p>
+          <p class="pedido-bar__qtd" data-pedido-rotulo aria-live="polite">Nenhum item ainda</p>
           <p class="pedido-bar__total" data-pedido-subtotal hidden></p>
         </div>
       </div>
@@ -666,9 +648,9 @@
       <div data-checkout-passo="dados" hidden>
         <div data-bloco="retirada" hidden>
           <p class="checkout__legenda-obrigatorios"><span class="obrigatorio" aria-hidden="true">*</span> Campos obrigatórios</p>
-          <label class="campo" for="nome-retirada">Primeiro nome <span class="obrigatorio" aria-hidden="true">*</span></label>
-          <p class="checkout__ajuda" id="ajuda-nome-retirada">Só o primeiro nome, ex.: João</p>
-          <input type="text" id="nome-retirada" name="nome-retirada" autocomplete="given-name" maxlength="40" aria-required="true" aria-describedby="ajuda-nome-retirada erro-nome-retirada">
+          <label class="campo" for="nome-retirada">Nome <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <p class="checkout__ajuda" id="ajuda-nome-retirada">Ex.: Ana ou Maria Clara</p>
+          <input type="text" id="nome-retirada" name="nome-retirada" autocomplete="name" maxlength="80" aria-required="true" aria-describedby="ajuda-nome-retirada erro-nome-retirada">
           <p class="erro" id="erro-nome-retirada" data-erro-nome-retirada role="alert" hidden></p>
           <div class="checkout__endereco">
             <p><strong>Onde retirar</strong></p>
@@ -689,28 +671,21 @@
           <label class="campo" for="obs-retirada">Observação (opcional)</label>
           <textarea id="obs-retirada" name="observacao" data-observacao rows="3" maxlength="200" placeholder="Ex.: sem cebola"></textarea>
           <div class="checkout__totais" data-checkout-totais></div>
-          <p class="checkout__nota">Na retirada, Pix ou dinheiro. O escolhido entra na mensagem.</p>
           <div class="checkout__acoes">
             <p class="checkout__faltando" id="faltando-retirada" data-checkout-faltando role="status" aria-live="polite" hidden></p>
             <div class="checkout__acoes-botoes">
               <button type="button" class="btn btn--ghost-ink" data-checkout-voltar="receber">Voltar</button>
-              <button type="button" class="btn btn--yellow" data-checkout-wa aria-describedby="faltando-retirada">Enviar no WhatsApp<span class="sr-only"> (abre em nova aba)</span></button>
+              <button type="button" class="btn btn--yellow" data-checkout-wa aria-describedby="faltando-retirada"><svg aria-hidden="true" width="20" height="20"><use href="#i-wa"></use></svg> Enviar no WhatsApp <span data-total-botao></span><span class="sr-only"> (abre em nova aba)</span></button>
             </div>
           </div>
         </div>
 
         <div data-bloco="delivery" hidden>
           <p class="checkout__legenda-obrigatorios"><span class="obrigatorio" aria-hidden="true">*</span> Campos obrigatórios</p>
-          <label class="campo" for="nome-delivery">Primeiro nome <span class="obrigatorio" aria-hidden="true">*</span></label>
-          <p class="checkout__ajuda" id="ajuda-nome-delivery">Só o primeiro nome, ex.: João</p>
-          <input type="text" id="nome-delivery" name="nome-delivery" autocomplete="given-name" maxlength="40" aria-required="true" aria-describedby="ajuda-nome-delivery erro-nome-delivery">
+          <label class="campo" for="nome-delivery">Nome <span class="obrigatorio" aria-hidden="true">*</span></label>
+          <p class="checkout__ajuda" id="ajuda-nome-delivery">Ex.: Ana ou Maria Clara</p>
+          <input type="text" id="nome-delivery" name="nome-delivery" autocomplete="name" maxlength="80" aria-required="true" aria-describedby="ajuda-nome-delivery erro-nome-delivery">
           <p class="erro" id="erro-nome-delivery" data-erro-nome-delivery role="alert" hidden></p>
-
-          <div class="checkout__endereco checkout__endereco--origem">
-            <p><strong>De onde a entrega sai</strong></p>
-            <p data-endereco-origem></p>
-            <p><a class="mapa-link" data-endereco-maps href="https://www.google.com/maps/search/?api=1&query=R.+Vinte+e+Cinco+de+Dezembro,+140+-+Compensa,+Manaus+-+AM,+69035-540" target="_blank" rel="noopener noreferrer">Ver no Google Maps<span class="sr-only"> (abre em nova aba)</span></a></p>
-          </div>
 
           <fieldset class="checkout__destino">
             <legend>Coloque o endereço de entrega</legend>
@@ -743,6 +718,7 @@
             <input type="text" id="end-referencia" name="referencia" maxlength="120" placeholder="Ex.: portão 2, perto da praça" aria-describedby="ajuda-end-referencia">
             <p class="checkout__ajuda" id="ajuda-end-referencia" data-dica-referencia hidden>Sem número? Uma referência ajuda a encontrar o local, como o portão, a recepção ou um ponto conhecido.</p>
             <p class="erro" data-erro-endereco role="alert" hidden></p>
+            <p class="checkout__ajuda" data-endereco-enviado hidden></p>
             <p class="checkout__geo-status" data-geo-status role="status" aria-live="polite" hidden></p>
             <div class="checkout__resultado" data-geo-resultado hidden></div>
           </fieldset>
@@ -757,9 +733,18 @@
             <p class="checkout__faltando" id="faltando-delivery" data-checkout-faltando role="status" aria-live="polite" hidden></p>
             <div class="checkout__acoes-botoes">
               <button type="button" class="btn btn--ghost-ink" data-checkout-voltar="receber">Voltar</button>
-              <button type="button" class="btn btn--yellow" data-checkout-wa aria-describedby="faltando-delivery">Enviar no WhatsApp<span class="sr-only"> (abre em nova aba)</span></button>
+              <button type="button" class="btn btn--yellow" data-checkout-wa aria-describedby="faltando-delivery"><svg aria-hidden="true" width="20" height="20"><use href="#i-wa"></use></svg> Enviar no WhatsApp <span data-total-botao></span><span class="sr-only"> (abre em nova aba)</span></button>
             </div>
           </div>
+        </div>
+        <div class="checkout__enviado" data-apos-envio hidden>
+          <p>O WhatsApp abriu com este pedido. Ele continua aqui, se quiser enviar de novo.</p>
+          <div class="checkout__acoes-botoes">
+            <button type="button" class="btn btn--yellow" data-wa-de-novo><svg aria-hidden="true" width="20" height="20"><use href="#i-wa"></use></svg> Abrir WhatsApp novamente</button>
+            <button type="button" class="btn btn--ghost-ink" data-copiar-pedido>Copiar pedido</button>
+            <button type="button" class="btn btn--ghost-ink" data-novo-pedido>Novo pedido</button>
+          </div>
+          <p class="checkout__nota" data-copiado hidden>Pedido copiado.</p>
         </div>
       </div>
     </div>

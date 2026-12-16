@@ -30,6 +30,8 @@
     veiculo: "",
     veiculoManual: false,
     geoFalhou: false,
+    usouLocalizacao: false,
+    localDescartada: false,
   };
 
   var ultimoFoco = null;
@@ -143,21 +145,19 @@
     try {
       n = n.normalize("NFC");
     } catch (e) {}
-    if (!n) return { ok: false, erro: "Digite o primeiro nome." };
-    if (/\s/.test(n)) {
-      return { ok: false, erro: "Só o primeiro nome, sem sobrenome. Ex.: João" };
-    }
+    n = n.replace(/\s+/g, " ");
+    if (!n) return { ok: false, erro: "Digite o nome." };
     if (n.length < 2) {
-      return { ok: false, erro: "O nome precisa ter pelo menos duas letras. Ex.: João" };
+      return { ok: false, erro: "O nome precisa ter pelo menos duas letras. Ex.: Ana" };
     }
     var okForma = false;
     try {
-      okForma = /^\p{L}+(?:['’\-]\p{L}+)*$/u.test(n);
+      okForma = /^\p{L}+(?:['’\-]\p{L}+)*(?:\s+\p{L}+(?:['’\-]\p{L}+)*)*$/u.test(n);
     } catch (e) {
-      okForma = /^[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$/.test(n);
+      okForma = /^[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*)*$/.test(n);
     }
     if (!okForma) {
-      return { ok: false, erro: "Use só letras no primeiro nome. Ex.: João" };
+      return { ok: false, erro: "Use letras no nome. Ex.: Ana ou José da Silva" };
     }
     return { ok: true, nome: n };
   }
@@ -352,7 +352,10 @@
         : "";
     }
     var seguir = $("[data-checkout-para='receber']");
-    if (seguir) seguir.disabled = !dados.linhas.length;
+    if (seguir) {
+      seguir.disabled = !dados.linhas.length;
+      seguir.hidden = !dados.linhas.length;
+    }
   }
 
   function atualizarBlocoDados() {
@@ -462,9 +465,13 @@
     }
     var consultar = Boolean(dados.consultar || dados.subtotal == null);
     var sub = "<p>Subtotal dos produtos: <strong>" + escapar(textoValor(dados.subtotal, consultar)) + "</strong></p>";
+    var totalTxt = textoTotal(dados.subtotal, null, consultar);
+    $$("[data-total-botao]").forEach(function (el) {
+      el.textContent = totalTxt;
+    });
     var total =
-      "<p class='checkout__total-final'>Total: <strong data-total-pagar>" +
-      escapar(textoTotal(dados.subtotal, null, consultar)) +
+      "<p class='checkout__total-final'>Total das bandejas: <strong data-total-pagar>" +
+      escapar(totalTxt) +
       "</strong></p>";
     if (estado.modo !== "delivery") {
       preencher(sub + total);
@@ -505,7 +512,7 @@
         );
       } else if (estado.rua.trim()) {
         var busca = [estado.rua.trim(), numTexto, estado.bairro.trim(), "Manaus", "AM"].filter(Boolean).join(", ");
-        linhas.push("Mapa: https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(busca));
+        linhas.push("Endereço digitado no mapa: https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(busca));
       }
     }
     if (estado.observacao && estado.observacao.trim()) {
@@ -531,7 +538,7 @@
         : "Taxa de entrega: a combinar pelo WhatsApp (varia conforme a localização e o horário)";
       linhas.push(nota);
     }
-    linhas.push("Total: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
+    linhas.push("Total das bandejas: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
     var pag = textoPagamentoMensagem();
     if (pag) linhas.push(pag);
     return linhas.join("\n");
@@ -565,12 +572,12 @@
   function camposObrigatorios() {
     if (estado.modo === "retirada") {
       return [
-        { id: "nome-retirada", rotulo: "Primeiro nome", tipo: "nome", erroSel: "[data-erro-nome-retirada]" },
+        { id: "nome-retirada", rotulo: "Nome", tipo: "nome", erroSel: "[data-erro-nome-retirada]" },
       ];
     }
     if (estado.modo === "delivery") {
       return [
-        { id: "nome-delivery", rotulo: "Primeiro nome", tipo: "nome", erroSel: "[data-erro-nome-delivery]" },
+        { id: "nome-delivery", rotulo: "Nome", tipo: "nome", erroSel: "[data-erro-nome-delivery]" },
         { id: "end-rua", rotulo: "Rua", tipo: "texto", erroSel: "[data-erro-end-rua]", vazio: "Preencha a rua." },
         { id: "end-bairro", rotulo: "Bairro", tipo: "texto", erroSel: "[data-erro-end-bairro]", vazio: "Preencha o bairro." },
       ];
@@ -688,7 +695,28 @@
     });
     atualizarAvisoFaltando();
     atualizarDicaReferencia();
+    atualizarNotaEndereco();
     return ok;
+  }
+
+  function atualizarNotaEndereco() {
+    var nota = $("[data-endereco-enviado]");
+    if (!nota) return;
+    if (estado.modo !== "delivery") {
+      nota.hidden = true;
+      return;
+    }
+    if (estado.escolhido && estado.escolhido.precisao === "localizacao") {
+      nota.hidden = false;
+      nota.textContent = "A mensagem leva o ponto da sua localização atual.";
+      return;
+    }
+    if (estado.localDescartada) {
+      nota.hidden = false;
+      nota.textContent = "Você alterou o endereço. A mensagem leva o que está digitado, e não o ponto antigo da localização.";
+      return;
+    }
+    nota.hidden = true;
   }
 
   function podeAbrir() {
@@ -712,6 +740,8 @@
       d.classList.add("is-fallback");
     }
     document.documentElement.classList.add("checkout-aberto");
+    var painel = $("[data-apos-envio]");
+    if (painel) painel.hidden = true;
     mostrarPasso("resumo");
   }
 
@@ -733,13 +763,79 @@
   }
 
   function depoisDeEnviarWhatsApp() {
-    // A localização não fica guardada depois do envio.
-    if (estado.escolhido && estado.escolhido.precisao === "localizacao") limparCalculo();
-    estado.observacao = "";
-    $$("[data-observacao]").forEach(function (el) {
-      el.value = "";
-    });
+    var painel = $("[data-apos-envio]");
+    if (painel) {
+      painel.hidden = false;
+      var aviso = painel.querySelector("[data-copiado]");
+      if (aviso) aviso.hidden = true;
+      try {
+        painel.scrollIntoView({ block: "nearest" });
+      } catch (e) {}
+    }
+  }
+
+  function textoPedidoAtual() {
+    return montarMensagem();
+  }
+
+  function abrirWhatsAppDeNovo() {
+    var url = urlWhatsApp(textoPedidoAtual());
+    if (!url) return;
+    var janela = window.open(url, "_blank");
+    if (janela) {
+      try { janela.opener = null; } catch (e) {}
+    }
+  }
+
+  function copiarPedido() {
+    var texto = textoPedidoAtual();
+    var aviso = $("[data-copiado]");
+    function ok() {
+      if (!aviso) return;
+      aviso.hidden = false;
+      aviso.textContent = "Pedido copiado.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(ok, function () {
+        copiarPedidoFallback(texto);
+        ok();
+      });
+      return;
+    }
+    copiarPedidoFallback(texto);
+    ok();
+  }
+
+  function copiarPedidoFallback(texto) {
+    var ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+  }
+
+  function novoPedido() {
     if (window.MF && typeof MF.limparPedido === "function") MF.limparPedido();
+    estado.nome = "";
+    estado.rua = "";
+    estado.numero = "";
+    estado.bairro = "";
+    estado.referencia = "";
+    estado.observacao = "";
+    estado.usouLocalizacao = false;
+    estado.localDescartada = false;
+    estado.escolhido = null;
+    ["nome-retirada", "nome-delivery", "end-rua", "end-numero", "end-bairro", "end-referencia"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    $$("[data-observacao]").forEach(function (el) { el.value = ""; });
+    var painel = $("[data-apos-envio]");
+    if (painel) painel.hidden = true;
     fechar();
   }
 
@@ -1036,7 +1132,9 @@
         setErro($("[data-erro-endereco]"), "");
         mostrarResultadoLocal(r);
         estado.geoFalhou = !r;
-        setStatus(r ? "Localização usada. Confira a rua e o bairro." : "Localização usada, sem o nome da rua. Complete os campos.");
+        estado.usouLocalizacao = true;
+        estado.localDescartada = false;
+        setStatus(r ? "Localização usada. Confira a rua e o bairro. Se mudar o endereço, a mensagem passa a usar o texto digitado." : "Localização usada, sem o nome da rua. Complete os campos.");
         atualizarTotais();
         atualizarLinkWhatsApp();
         rolarAteEndereco();
@@ -1111,15 +1209,10 @@
         setErro($("[data-erro-endereco]"), "");
         if (campo === "rua" || campo === "numero" || campo === "bairro") {
           marcarCampo(el, false, "[data-erro-end-" + campo + "]", "");
-        }
-        // Pela localização atual, a taxa usa o ponto do aparelho: completar
-        // número, referência ou corrigir a rua não desfaz o cálculo.
-        // Pela busca do endereço, mudar o texto pede um novo cálculo.
-        var porLocal = estado.escolhido && estado.escolhido.precisao === "localizacao";
-        if (!porLocal && (estado.escolhido || estado.distancia || estado.geoFalhou || estado.resultados.length)) {
-          limparCalculo();
-          atualizarVeiculo();
-          atualizarTotais();
+          if (estado.usouLocalizacao && estado.escolhido && estado.escolhido.precisao === "localizacao") {
+            estado.escolhido = null;
+            estado.localDescartada = true;
+          }
         }
         atualizarLinkWhatsApp();
       });
@@ -1277,6 +1370,13 @@
         atualizarBlocoDados();
         mostrarPasso("dados");
       });
+
+    var deNovo = $("[data-wa-de-novo]");
+    if (deNovo) deNovo.addEventListener("click", abrirWhatsAppDeNovo);
+    var copiar = $("[data-copiar-pedido]");
+    if (copiar) copiar.addEventListener("click", copiarPedido);
+    var novo = $("[data-novo-pedido]");
+    if (novo) novo.addEventListener("click", novoPedido);
 
     $$("[data-checkout-voltar]").forEach(function (el) {
       el.addEventListener("click", function () {

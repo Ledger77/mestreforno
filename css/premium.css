@@ -103,7 +103,7 @@ body {
   /* Sombra lateral: o texto fica legível sem escurecer o assunto da foto. */
   .hero__shade {
     background:
-      linear-gradient(90deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.5) 36%, rgba(0, 0, 0, 0) 62%),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.78) 34%, rgba(0, 0, 0, 0.4) 58%, rgba(0, 0, 0, 0) 78%),
       linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, transparent 22%, transparent 72%, rgba(0, 0, 0, 0.55) 100%);
   }
 }
@@ -566,7 +566,8 @@ body {
   cursor: pointer;
 }
 
-.qty [data-qty] {
+.qty [data-qty],
+.qty [data-bandeja-qtd] {
   min-width: 1.75rem;
   text-align: center;
   font-weight: 800;
@@ -583,7 +584,8 @@ body {
   color: var(--white);
 }
 
-.item.is-escolhido .qty [data-qty] {
+.item.is-escolhido .qty [data-qty],
+.item.is-escolhido .qty [data-bandeja-qtd] {
   color: var(--yellow);
 }
 
