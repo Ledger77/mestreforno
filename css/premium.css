@@ -349,7 +349,7 @@ body {
   }
 }
 
-/* Instagram: faixa no celular, mosaico no desktop */
+/* Instagram: 4 postagens reais, 2x2 no celular e 4 lado a lado no desktop */
 .ig-handle {
   color: var(--yellow);
   font-weight: 800;
@@ -364,37 +364,25 @@ body {
 
 .ig-strip {
   list-style: none;
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
   margin: 2.5rem 0 0;
-  padding: 0 0 0.5rem;
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
+  padding: 0;
 }
 
 .ig-strip li {
-  /* Âncora dos textos .sr-only (position: absolute) de cada link. Sem isso
-     eles escapam do corte da faixa e alargam a página no celular. */
+  /* Âncora dos textos .sr-only (position: absolute) de cada link. */
   position: relative;
-  flex: 0 0 auto;
-  width: min(11rem, 44vw);
-  scroll-snap-align: start;
+  min-width: 0;
 }
 
 .ig-strip a {
+  position: relative;
   display: block;
   overflow: hidden;
   border-radius: var(--radius-m);
   background: var(--carvao-800);
-}
-
-/* A faixa rola e corta o que passa da borda: o foco fica por dentro. */
-.ig-strip a:focus-visible {
-  outline-offset: -3px;
 }
 
 .ig-strip picture {
@@ -403,32 +391,46 @@ body {
 
 .ig-strip img {
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+/* Ícone de reel ou carrossel no canto, como na grade do Instagram. */
+.ig-tipo {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--white);
+  pointer-events: none;
+}
+
+.ig-tipo svg {
+  display: block;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ig-strip a:hover img {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ig-strip img {
+    transition: none;
+  }
 }
 
 @media (min-width: 860px) {
   .ig-strip {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 1rem;
-    overflow: visible;
-    padding: 0;
-    scroll-snap-type: none;
-  }
-
-  .ig-strip li {
-    width: auto;
-  }
-
-  /* 2 colunas + 1 vão = 2 linhas + 1 vão: o quadrado grande fecha certo. */
-  .ig-strip li:first-child {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
-
-  .ig-strip a:focus-visible {
-    outline-offset: 3px;
   }
 }
 
