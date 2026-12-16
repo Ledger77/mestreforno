@@ -2,7 +2,7 @@
   Configuração do site — Mestre Forno
   ------------------------------------
   siteUrl: endereço público, com barra no final.
-           Agora:  "https://ledger77.github.io/mestreforno/"
+           Agora:  "https://mestreforno.com.br/"
            Depois: "https://mestreforno.com.br/"
            Troque junto com o canonical, o Open Graph, o JSON-LD,
            o sitemap.xml, o robots.txt e o <base> do 404.html.
@@ -17,7 +17,7 @@
             visitante ainda não montou um pedido no cardápio.
 */
 const SITE = {
-  siteUrl: "https://ledger77.github.io/mestreforno/",
+  siteUrl: "https://mestreforno.com.br/",
   whatsapp: "5592992795611",
   mensagem: "Olá, Mestre Forno! Quero fazer um pedido.",
   instagram: "https://instagram.com/mestreforno",
