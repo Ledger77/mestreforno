@@ -56,7 +56,7 @@ for (const [vw, vh] of [[390, 844], [1280, 800]]) {
   const wa = bloco.locator("[data-checkout-wa]");
   ok(`${vw}: WhatsApp libera sem número da casa`, (await wa.getAttribute("aria-disabled")) !== "true");
   const msg = decodeURIComponent((await wa.getAttribute("data-wa-url") || "").split("text=")[1] || "").replace(/\u00a0/g, " ");
-  ok(`${vw}: mensagem com S/N, mapa digitado e taxa a combinar`, /nº S\/N/.test(msg) && msg.includes(NOTA) && /6,00/.test(msg) && /Endereço digitado no mapa/.test(msg) && /google\.com\/maps/.test(msg) && !/Localização atual no mapa/.test(msg) && !/km/.test(msg), msg.replace(/\n/g, " | "));
+  ok(`${vw}: mensagem com S/N, taxa a combinar e sem link do mapa`, /nº S\/N/.test(msg) && msg.includes(NOTA) && /6,00/.test(msg) && !/Endereço digitado no mapa/.test(msg) && !/google\.com\/maps/.test(msg) && !/Localização atual no mapa/.test(msg) && !/km/.test(msg), msg.replace(/\n/g, " | "));
   const ov = await page.evaluate(() => ({ W: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth, iw: innerWidth }));
   ok(`${vw}: sem overflow no checkout`, ov.sw <= ov.W && ov.iw === ov.W, JSON.stringify(ov));
   await ctx.close();

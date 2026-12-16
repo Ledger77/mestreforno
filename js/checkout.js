@@ -5,7 +5,6 @@
   A taxa de entrega não é calculada. O total é só dos produtos.
   Na entrega, a nota TAXA_ENTREGA_NOTA entra na tela e na mensagem.
   O endereço é digitado. O número da casa é opcional (vazio = S/N)
-  e a mensagem leva um link de busca do Google Maps com esse texto.
   Sem JavaScript, a página segue com o link genérico do WhatsApp.
 */
 (function () {
@@ -377,10 +376,6 @@
         .join(", ");
       if (end) linhas.push("Endereço: " + end);
       if (estado.referencia.trim()) linhas.push("Referência: " + estado.referencia.trim());
-      if (estado.rua.trim()) {
-        var busca = [estado.rua.trim(), numTexto, estado.bairro.trim(), "Manaus", "AM"].filter(Boolean).join(", ");
-        linhas.push("Endereço digitado no mapa: https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(busca));
-      }
     }
     if (estado.observacao && estado.observacao.trim()) {
       linhas.push("Observação: " + estado.observacao.trim());
