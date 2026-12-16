@@ -956,6 +956,36 @@ html.nav-open body {
   color: var(--tinta-600);
 }
 
+.festa {
+  margin-top: 1.75rem;
+}
+.festa__titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+.festa .menu-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .festa .menu-grid {
+    grid-template-columns: minmax(0, 36rem);
+  }
+}
+@media (max-width: 639px) {
+  .festa .item {
+    flex-direction: column;
+    gap: 0;
+  }
+  .festa .item > picture,
+  .festa .item img {
+    width: 100%;
+    height: auto;
+    flex: none;
+    aspect-ratio: 1 / 1;
+  }
+}
+
 .menu-grid {
   list-style: none;
   margin: 1.25rem 0 0;
@@ -1026,8 +1056,8 @@ html.nav-open body {
   color: var(--tinta-600);
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
   overflow: hidden;
 }
 
@@ -1041,10 +1071,28 @@ html.nav-open body {
   font-variant-numeric: tabular-nums;
 }
 
+.price__unidade {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  color: var(--tinta-600);
+  white-space: normal;
+}
+
+.item h3 .badge {
+  margin-left: 0.35rem;
+  vertical-align: 0.12em;
+}
+
 .item .price {
   grid-area: preco;
   align-self: baseline;
   font-size: var(--fs-h4);
+  white-space: normal;
+  text-align: right;
 }
 
 .item .qty {
@@ -1131,8 +1179,8 @@ html.nav-open body {
     margin-top: 0.2rem;
     font-size: 0.8125rem;
     line-height: 1.35;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
   }
 
   .item .price {

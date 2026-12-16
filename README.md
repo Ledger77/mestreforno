@@ -14,23 +14,23 @@ python3 -m http.server 8000
 
 Abra `http://localhost:8000/`. Para ver como no GitHub Pages, sirva a pasta pai e abra `/mestreforno/`.
 
-## Editar o cardápio (mini pizzas)
+## Editar o cardápio (bandejas)
 
-Neste começo o site vende só mini pizzas (7 cm e 15 cm). Sabores, mínimo de 50 e o passo da quantidade ficam em **`js/config.js`**, na constante `MINI_PIZZA`.
+O único produto é a bandeja de mini pizza: 5 unidades, um sabor só, R$ 6,00. Sabores, formatos e o preço ficam em **`js/config.js`**, na constante `BANDEJA` (`centavos: 600`). O preço é sempre por bandeja.
 
-**Preços:** troque só em `PRECO.miniPizza` (`js/config.js`). Use centavos (`890` = R$ 8,90). Enquanto o valor for `null`, o site e o WhatsApp mostram `PRECO.aConsultar` (“Preço a consultar”). O preço é por tamanho e não muda com o número de sabores.
+Formatos: assada (pronta para comer) e pré-assada (aquecer no forno ou no micro-ondas; no micro-ondas, passar para um prato).
 
-O cardápio antigo (salgados e pizzas grandes) continua em `js/cardapio.js` e no HTML, com `ativo: false` e escondido (`data-cardapio-legado`), para poder voltar depois sem reescrever.
+O par foto/formato fica só em `FOTOS_FORMATO` (`assada: "prato"`, `"pre-assada": "isopor"`). Troque esses dois valores para inverter.
 
 ## Teste das mini pizzas
 
-`tests/mini-pizzas.mjs` confere as regras do lote (mínimo 50, dois tamanhos separados, 1 a 4 sabores, preço a consultar) e o checkout. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/mini-pizzas.mjs`.
+`tests/mini-pizzas.mjs` confere a bandeja (R$ 6,00, quatro sabores, assada e pré-assada) e o checkout. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/mini-pizzas.mjs`.
 
 ## Editar o WhatsApp
 
 Número e mensagem ficam em **`js/config.js`**, na constante `SITE`.
 
-- `whatsapp`: DDI + DDD + número, só dígitos. `5592992487642` é um marcador.
+- `whatsapp`: DDI + DDD + número, só dígitos. O número da casa é `5592992795611`.
 - `mensagem`: o texto que já abre na conversa. O padrão é `Olá, Mestre Forno! Quero fazer um pedido.`
 
 Os botões já nascem com o link `wa.me` no HTML (`index.html` e `404.html`), então o pedido abre sem JavaScript. Se trocar o número ou a mensagem, atualize `SITE` e também esses `href`.
@@ -53,13 +53,9 @@ Hero, aviso do cardápio, como pedir, entrega, horário, retirada, sobre e rodap
 - Movimento contido em `css/direcao.css` (entrada do hero, toque nos botões, barra do pedido, badge, abertura do checkout, troca foto → vídeo), com versão reduzida para quem prefere menos movimento. Os vídeos em loop têm botão de pausar.
 - Logos oficiais em `assets/`. Não estique nem mude as cores. O viewBox do logo horizontal só corta a margem transparente, sem alterar o desenho.
 
-## Versão de teste
-
-Os preços das mini pizzas ainda vão ser definidos (o site mostra “Preço a consultar”). As fotos das mini pizzas são da casa; o hero e outras imagens de ambiente podem continuar como já estavam.
-
 ## Pedido, retirada e entrega
 
-Com JavaScript, o visitante escolhe o tamanho da mini pizza, de 1 a 4 sabores e a quantidade (mínimo 50 por tamanho), abre a lista do pedido para ajustar ou remover lotes, escolhe retirada ou entrega e abre o WhatsApp com a mensagem pronta. A mensagem não menciona Pix. O pagamento é somente Pix, combinado no WhatsApp. A entrega é feita por aplicativo, com entregador parceiro.
+Com JavaScript, o visitante escolhe sabor e formato (assada ou pré-assada), a quantidade de bandejas, escolhe retirada ou entrega e abre o WhatsApp com a mensagem pronta. Na entrega o pagamento é somente Pix, pago antes. Na retirada, Pix ou dinheiro (o escolhido entra na mensagem). Entrega e retirada são em Compensa, Manaus/AM.
 
 O endereço da casa fica em `js/config.js` (`RETIRADA`). No delivery, o cliente informa rua, bairro e, se quiser, número e referência. O número é opcional (empresa, estádio e outros locais amplos podem não ter); se ficar em branco, a mensagem do WhatsApp mostra «S/N». O checkout também mostra de onde a entrega sai (esse endereço da casa não entra na mensagem do WhatsApp). Em retirada e entrega há um campo opcional de observação; se preenchido, entra na mensagem como `Observação: …`. O carrinho vale por cerca de 2 horas na mesma visita e é limpo depois de enviar para o WhatsApp; uma visita nova começa vazia. Fora do horário a loja fica marcada como fechada, mas o pedido continua liberado e vai no WhatsApp como encomenda. Os horários ficam em `js/config.js` (`HORARIOS`); enquanto `exemplo` for verdadeiro, o site avisa que são horários de exemplo.
 
@@ -67,9 +63,9 @@ O endereço da casa fica em `js/config.js` (`RETIRADA`). No delivery, o cliente 
 
 `tests/campos-obrigatorios.mjs` confere o asterisco nos campos exigidos (retirada: primeiro nome; entrega: primeiro nome, rua e bairro — o número é opcional e, vazio, vai como S/N na mensagem), a legenda «* Campos obrigatórios», o aviso «Falta preencher: …» na barra do checkout quando o envio está bloqueado, e o foco no primeiro campo faltante ao tocar no botão. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/campos-obrigatorios.mjs`.
 
-## Teste da taxa de entrega e da localização
+## Teste da entrega e da localização
 
-`tests/entrega-localizacao.mjs` cobre as 11 faixas, a localização atual (perto da casa, Teatro Amazonas e Aeroporto, em 360/390/412/1280), a permissão negada com fallback para digitar, o carro obrigatório em pedido grande e a ausência de overflow horizontal. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/entrega-localizacao.mjs` (precisa do Playwright e do Chrome).
+`tests/entrega-localizacao.mjs` confere que não há tabela de taxa por km, que o total é só das bandejas, que a nota “a combinar” entra no checkout e na mensagem, e que “Usar minha localização atual” ainda preenche rua e bairro e põe o link do Google Maps. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/entrega-localizacao.mjs` (precisa do Playwright e do Chrome).
 
 ## Teste de largura no celular
 
@@ -77,12 +73,6 @@ O endereço da casa fica em `js/config.js` (`RETIRADA`). No delivery, o cliente 
 
 ## Taxa de entrega
 
-Na opção Entrega, o cliente digita o endereço e toca em **Calcular entrega**, ou toca em **Usar minha localização atual**. O cálculo fica em `js/entrega.js` (`EntregaServico`):
+Não há tabela por km. Na entrega, o checkout mostra o total só das bandejas e a nota `Taxa de entrega: a combinar pelo WhatsApp (varia conforme a localização e o horário)`. A mesma frase entra na mensagem do WhatsApp. Na retirada não há essa nota: o total é o das bandejas.
 
-- Endereço digitado: busca em cascata no Nominatim e no Photon (só no recorte urbano de Manaus), com confirmação do bairro e escolha quando a rua existe em mais de um.
-- Localização atual: só é pedida no clique do botão. O ponto passa pela geocodificação reversa (Nominatim, com Photon de reserva) para preencher rua e bairro; número e referência ficam com o cliente. A taxa usa as coordenadas do aparelho. Nada é guardado (nem no navegador), e a mensagem leva um link do Google Maps com o ponto.
-- Distância: rota do OSRM a partir de `ENTREGA.origem`. Se a rota falhar, linha reta × `fatorLinhaReta`.
-
-As faixas ficam em **`js/config.js`**, em `ENTREGA.faixas`: uma por km, limite inclusivo (`ateKm`), valores de moto e carro **em centavos** (`1290` = R$ 12,90). Os valores vêm da planilha `taxa_entrega_mestreforno_v5.xlsx` e são a taxa fixa da entrega. A lista “Se o mapa não achar, escolha a faixa” do checkout é montada a partir dessa tabela, então basta editar o config.
-
-No checkout e na mensagem do WhatsApp aparecem o subtotal dos produtos, a entrega (moto ou carro, com a faixa) e o total a pagar. Na retirada não há taxa: o total é o subtotal. Pedidos com volume acima de `ENTREGA.LIMITE_VOLUME_MOTO` (16; salgado = 1, pizza = 8, cento = 20) vão só de carro. Se o mapa falhar, o cliente escolhe a faixa à mão ou segue e a taxa é confirmada no WhatsApp; o envio nunca fica preso ao cálculo, e nenhum valor de entrega é inventado.
+O botão **Usar minha localização atual** continua preenchendo rua e bairro (geocodificação reversa no OpenStreetMap) e colocando um link do Google Maps com o ponto na mensagem. O endereço digitado, sem localização, ganha um link de busca do Google Maps. O número da casa segue opcional e, vazio, vai como S/N.

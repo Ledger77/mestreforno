@@ -18,16 +18,17 @@
 */
 const SITE = {
   siteUrl: "https://ledger77.github.io/mestreforno/",
-  whatsapp: "5592992487642",
+  whatsapp: "5592992795611",
   mensagem: "Olá, Mestre Forno! Quero fazer um pedido.",
+  instagram: "https://instagram.com/mestreforno",
+  tiktok: "https://www.tiktok.com/@mestreforno",
 };
 
 /*
   Endereço da casa, mostrado no checkout na retirada e, no
-  delivery, como o ponto de onde a entrega sai. A entrega é
-  feita por aplicativo, com entregador parceiro; a taxa
-  de entrega sai de ENTREGA (mais abaixo). Este endereço não
-  entra na mensagem do WhatsApp.
+  delivery, como o ponto de onde a entrega sai. A taxa de
+  entrega não é calculada no site: é a combinar pelo WhatsApp.
+  Este endereço não entra na mensagem do WhatsApp.
   maps: link do Google Maps para o ponto (abre em nova aba).
         Usa o nº 140 / CEP 69035-540 de propósito: no Maps, o
         endereço atual (110 / 69035-650) cai em outro ponto da
@@ -46,64 +47,55 @@ const RETIRADA = {
   Semana: 0 = domingo, 1 = segunda, … 6 = sábado.
   abre/fecha no formato HH:MM (24h). Se mudar, atualize também
   o openingHoursSpecification do JSON-LD em index.html.
-  exemplo: true enquanto forem horários fictícios de teste.
+  exemplo: false quando os horários são os da casa.
+  resumo: frases mostradas no site (o cálculo de aberto/fechado usa semana).
 */
 const HORARIOS = {
   fuso: "America/Manaus",
-  exemplo: true,
+  exemplo: false,
   fechandoMinutos: 60,
+  resumo: [
+    "Segunda, terça, quinta, sexta e sábado, das 10h às 21h",
+    "Quarta e domingo, das 10h às 17h",
+  ],
   semana: {
-    0: { abre: "08:00", fecha: "17:00" },
-    1: { abre: "08:00", fecha: "20:00" },
-    2: { abre: "08:00", fecha: "20:00" },
-    3: { abre: "08:00", fecha: "20:00" },
-    4: { abre: "08:00", fecha: "20:00" },
-    5: { abre: "08:00", fecha: "20:00" },
-    6: { abre: "08:00", fecha: "17:00" },
+    0: { abre: "10:00", fecha: "17:00" },
+    1: { abre: "10:00", fecha: "21:00" },
+    2: { abre: "10:00", fecha: "21:00" },
+    3: { abre: "10:00", fecha: "17:00" },
+    4: { abre: "10:00", fecha: "21:00" },
+    5: { abre: "10:00", fecha: "21:00" },
+    6: { abre: "10:00", fecha: "21:00" },
   },
 };
 
 /*
-  Texto único de pagamento, usado no cardápio e no checkout.
-  Por enquanto o pagamento é somente Pix, combinado no WhatsApp.
-  A mensagem do pedido não menciona Pix.
+  Pagamento.
+  Entrega: somente Pix, pago antes, combinado no WhatsApp.
+  Retirada: Pix ou dinheiro. Dinheiro não existe na entrega.
+  texto: frase do cardápio (os dois casos).
+  entrega / retirada: notas do checkout.
 */
 const PAGAMENTO = {
-  texto: "Pagamento: somente Pix, combinado no WhatsApp.",
+  texto: "Na entrega, somente Pix, pago antes e combinado no WhatsApp. Na retirada, Pix ou dinheiro.",
+  entrega: "Pagamento: somente Pix, pago antes, combinado no WhatsApp.",
+  retiradaPix: "Pagamento: Pix na retirada.",
+  retiradaDinheiro: "Pagamento: dinheiro na retirada.",
 };
 
 /*
-  Taxa de entrega (opção Entrega do checkout).
-  --------------------------------------------
-  origem.lat / origem.lon: ponto fixo de onde a entrega sai
-  (eixo da rua no OpenStreetMap, Compensa). Fixado de propósito;
-  não mude sem refazer as cotações.
-
-  LIMITE_VOLUME_MOTO: acima deste volume, só carro.
-    un (salgado) = 1
-    pizza        = 8
-    cento        = 20
-  Com o valor 16: até 16 salgados ou 2 pizzas ainda vão de
-  moto; 3 pizzas (24) ou 1 cento (20) vão só de carro.
-
-  faixas: uma por km, em ordem crescente. ateKm é o LIMITE
-  INCLUSIVO da faixa (3,0 km cai em "2–3 km"; 3,01 km em
-  "3–4 km"). A última faixa usa Infinity.
-  moto e carro estão em CENTAVOS (1290 = R$ 12,90) e são a
-  taxa FIXA daquela faixa, mostrada ao cliente como o valor
-  da entrega (não é teto nem estimativa).
-  Valores da planilha taxa_entrega_mestreforno_v5.xlsx
-  (aba "Taxa sugerida"; base: cotações do aplicativo parceiro, nível
-  Normal/Regular). O nome do aplicativo não aparece no site.
-  A lista "Se o mapa não achar, escolha a faixa" do checkout
-  é montada a partir daqui: basta editar esta tabela.
-
-  fatorLinhaReta: se a rota (OSRM) falhar, a distância em
-  linha reta é multiplicada por este fator.
-  manaus: recorte urbano aceito na busca de endereço e na
-  localização atual (Nominatim: viewbox = oeste, norte, leste, sul).
+  Entrega — sem tabela de taxa.
+  A taxa não é calculada no site. O total do checkout é só das
+  bandejas. O texto abaixo entra no checkout e na mensagem do WhatsApp.
+  origem: ponto de onde a entrega sai (também usado na geocodificação
+  reversa do botão "Usar minha localização atual").
+  manaus: recorte aceito nessa localização (viewbox oeste, norte, leste, sul).
 */
+const TAXA_ENTREGA_NOTA =
+  "Taxa de entrega: a combinar pelo WhatsApp (varia conforme a localização e o horário)";
+
 const ENTREGA = {
+  nota: TAXA_ENTREGA_NOTA,
   origem: {
     logradouro: "Rua Grande Cidade (antiga Rua Vinte e Cinco de Dezembro)",
     numero: "110",
@@ -115,31 +107,6 @@ const ENTREGA = {
     lat: -3.1054946,
     lon: -60.0586411,
   },
-  LIMITE_VOLUME_MOTO: 16,
-  volumePorUnidade: {
-    un: 1,
-    pizza: 8,
-    cento: 20,
-    /* Mini pizzas: o pedido mínimo é 50 de um tamanho, então o volume
-       de um lote já passa do limite da moto (16). Até o Gabriel confirmar
-       a bag, lotes de mini pizza vão de carro. */
-    "mini-7cm": 0.5,
-    "mini-15cm": 0.8,
-  },
-  faixas: [
-    { id: "ate-1", ateKm: 1, moto: 890, carro: 890, rotulo: "até 1 km" },
-    { id: "1-2", ateKm: 2, moto: 990, carro: 890, rotulo: "1–2 km" },
-    { id: "2-3", ateKm: 3, moto: 1200, carro: 1090, rotulo: "2–3 km" },
-    { id: "3-4", ateKm: 4, moto: 1290, carro: 1290, rotulo: "3–4 km" },
-    { id: "4-5", ateKm: 5, moto: 1490, carro: 1490, rotulo: "4–5 km" },
-    { id: "5-6", ateKm: 6, moto: 1690, carro: 1790, rotulo: "5–6 km" },
-    { id: "6-7", ateKm: 7, moto: 1690, carro: 1890, rotulo: "6–7 km" },
-    { id: "7-8", ateKm: 8, moto: 1890, carro: 2090, rotulo: "7–8 km" },
-    { id: "8-9", ateKm: 9, moto: 1990, carro: 2290, rotulo: "8–9 km" },
-    { id: "9-10", ateKm: 10, moto: 1990, carro: 2290, rotulo: "9–10 km" },
-    { id: "acima-10", ateKm: Infinity, moto: 2890, carro: 3390, rotulo: "acima de 10 km" },
-  ],
-  fatorLinhaReta: 1.3,
   manaus: {
     oeste: -60.15,
     norte: -2.92,
@@ -150,54 +117,78 @@ const ENTREGA = {
   nominatimReverso: "https://nominatim.openstreetmap.org/reverse",
   photon: "https://photon.komoot.io/api/",
   photonReverso: "https://photon.komoot.io/reverse",
-  osrm: "https://router.project-osrm.org/route/v1/driving/",
 };
 
 
 /*
-  Preços — um só lugar para trocar quando saírem os valores oficiais.
-  -----------------------------------------------------------------
-  Use CENTAVOS (890 = R$ 8,90). Enquanto o valor for null, o site
-  e a mensagem do WhatsApp mostram PRECO.aConsultar
-  ("Preço a consultar"). O preço é por tamanho e NÃO muda com o
-  número de sabores do lote.
+  Único produto: bandeja com 5 mini pizzas, um sabor só.
+  Preço em CENTAVOS, sempre por bandeja (600 = R$ 6,00).
+  Nunca mostre preço por pizza.
 */
 const PRECO = {
-  aConsultar: "Preço a consultar",
-  miniPizza: {
-    "7cm": null,
-    "15cm": null,
-  },
+  bandeja: 600,
 };
 
 /*
-  Mini pizzas — único produto ativo neste começo.
-  Pedido mínimo: 50 unidades POR TAMANHO (passo de 50).
-  Quem quer os dois tamanhos monta um lote de 50 de cada.
-  O cliente escolhe de 1 a 4 sabores; a casa divide as quantidades.
+  FOTOS — único lugar do par recipiente → formato.
+  ------------------------------------------------
+  Confirmado pela casa:
+    assada     = prato   (prato de papel)
+    pre-assada = isopor  (bandeja branca)
+  Para inverter, troque só os dois valores abaixo.
+  Os arquivos são assets/foto/{isopor|prato}-{sabor}-{600|320}.{jpg|webp}.
+  O HTML nasce com este par; o main.js relê este objeto
+  e troca o src se os valores mudarem.
+
+  Arquivo de origem (15/12/2026), um por sabor e recipiente:
+    isopor-presunto   20261215_204158
+    isopor-mussarela  20261215_204139
+    isopor-mista      20261215_204111
+    isopor-calabresa  20261215_204426
+    prato-mussarela   20261215_210514
+    prato-mista       20261215_210922
+    prato-presunto    20261215_210820
+    prato-calabresa   20261215_211156
 */
-const MINI_PIZZA = {
-  pedidoMinimo: 50,
-  passo: 50,
-  quantidadeMaxima: 500,
+const FOTOS_FORMATO = {
+  assada: "prato",
+  "pre-assada": "isopor",
+};
+
+/*
+  Cento: 100 mini pizzas assadas, só nesse formato, no prato grande.
+  Preço em centavos, sempre pelo cento (12000 = R$ 120,00).
+  Sem sabor e sem preço por unidade.
+*/
+const CENTO = {
+  id: "cento",
+  nome: "Cento de mini pizzas",
+  descricao: "100 mini pizzas assadas no prato grande. Ideal para festas e eventos.",
+  linha: "Cento de mini pizzas (100 un., assadas)",
+  unidades: 100,
+  centavos: 12000,
+  passo: 1,
+  quantidadeMaxima: 10,
+};
+
+const BANDEJA = {
+  unidades: 5,
+  centavos: 600,
+  passo: 1,
+  quantidadeMaxima: 30,
+  acompanha: "Cada bandeja vem com 1 sachê de ketchup e 1 sachê de maionese.",
   sabores: [
-    { id: "calabresa", nome: "Calabresa" },
-    { id: "mussarela", nome: "Mussarela" },
-    { id: "presunto", nome: "Presunto" },
-    { id: "mista", nome: "Mista" },
+    { id: "calabresa", nome: "Calabresa", descricao: "Mini pizzas de calabresa." },
+    { id: "mussarela", nome: "Mussarela", descricao: "Mini pizzas de mussarela." },
+    { id: "presunto", nome: "Presunto", descricao: "Mini pizzas de presunto." },
+    { id: "mista", nome: "Mista", descricao: "Calabresa, mussarela e presunto." },
   ],
-  tamanhos: [
+  formatos: [
+    { id: "assada", nome: "Assada", texto: "Pronta para comer." },
     {
-      id: "7cm",
-      nome: "7 cm",
-      foto: "mini-7cm",
-      alt: "Mini pizzas de 7 cm em uma bandeja, com queijo, presunto e calabresa.",
-    },
-    {
-      id: "15cm",
-      nome: "15 cm",
-      foto: "mini-15cm",
-      alt: "Mini pizza de 15 cm vista de cima, com presunto, calabresa e orégano.",
+      id: "pre-assada",
+      nome: "Pré-assada",
+      texto: "Para aquecer em casa no forno ou no micro-ondas. No micro-ondas, passe as mini pizzas para um prato.",
     },
   ],
 };

@@ -1,12 +1,11 @@
 /*
   Checkout: resumo do pedido (com +/− e remover), retirada ou
-  entrega, e mensagem do WhatsApp. Não pede Pix.
-  Entrega: o cliente digita o endereço e toca em "Calcular
-  entrega", ou usa a localização atual do aparelho (só no clique).
-  A distância vira uma faixa (js/config.js, ENTREGA.faixas) e a
-  taxa da faixa é o valor fixo da entrega. Se o mapa falhar, dá
-  para escolher a faixa à mão ou seguir: a taxa é confirmada no
-  WhatsApp, sem inventar valor.
+  entrega, e mensagem do WhatsApp.
+  Entrega: somente Pix, pago antes. Retirada: Pix ou dinheiro.
+  A taxa de entrega não é calculada. O total é só das bandejas.
+  Na entrega, a nota TAXA_ENTREGA_NOTA entra na tela e na mensagem.
+  "Usar minha localização atual" preenche rua e bairro e põe o
+  link do Google Maps. O número da casa é opcional (vazio = S/N).
   A localização não é guardada (nem no navegador).
   Sem JavaScript, a página segue com o link genérico do WhatsApp.
 */
@@ -22,6 +21,7 @@
     bairro: "",
     referencia: "",
     observacao: "",
+    pagamento: "pix",
     resultados: [],
     escolhido: null,
     distancia: null,
@@ -30,6 +30,8 @@
     veiculo: "",
     veiculoManual: false,
     geoFalhou: false,
+    usouLocalizacao: false,
+    localDescartada: false,
   };
 
   var ultimoFoco = null;
@@ -143,21 +145,19 @@
     try {
       n = n.normalize("NFC");
     } catch (e) {}
-    if (!n) return { ok: false, erro: "Digite o primeiro nome." };
-    if (/\s/.test(n)) {
-      return { ok: false, erro: "Só o primeiro nome, sem sobrenome. Ex.: João" };
-    }
+    n = n.replace(/\s+/g, " ");
+    if (!n) return { ok: false, erro: "Digite o nome." };
     if (n.length < 2) {
-      return { ok: false, erro: "O nome precisa ter pelo menos duas letras. Ex.: João" };
+      return { ok: false, erro: "O nome precisa ter pelo menos duas letras. Ex.: Ana" };
     }
     var okForma = false;
     try {
-      okForma = /^\p{L}+(?:['’\-]\p{L}+)*$/u.test(n);
+      okForma = /^\p{L}+(?:['’\-]\p{L}+)*(?:\s+\p{L}+(?:['’\-]\p{L}+)*)*$/u.test(n);
     } catch (e) {
-      okForma = /^[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*$/.test(n);
+      okForma = /^[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*(?:\s+[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’\-][A-Za-zÀ-ÖØ-öø-ÿ]+)*)*$/.test(n);
     }
     if (!okForma) {
-      return { ok: false, erro: "Use só letras no primeiro nome. Ex.: João" };
+      return { ok: false, erro: "Use letras no nome. Ex.: Ana ou José da Silva" };
     }
     return { ok: true, nome: n };
   }
@@ -352,7 +352,10 @@
         : "";
     }
     var seguir = $("[data-checkout-para='receber']");
-    if (seguir) seguir.disabled = !dados.linhas.length;
+    if (seguir) {
+      seguir.disabled = !dados.linhas.length;
+      seguir.hidden = !dados.linhas.length;
+    }
   }
 
   function atualizarBlocoDados() {
@@ -398,6 +401,7 @@
   }
 
   function atualizarVeiculo() {
+    if (!$("#veiculo-moto") && !$("#veiculo-carro")) return;
     var ok = motoOk();
     var radioMoto = $("#veiculo-moto");
     var radioCarro = $("#veiculo-carro");
@@ -461,57 +465,26 @@
     }
     var consultar = Boolean(dados.consultar || dados.subtotal == null);
     var sub = "<p>Subtotal dos produtos: <strong>" + escapar(textoValor(dados.subtotal, consultar)) + "</strong></p>";
+    var totalTxt = textoTotal(dados.subtotal, null, consultar);
+    $$("[data-total-botao]").forEach(function (el) {
+      el.textContent = totalTxt;
+    });
+    var total =
+      "<p class='checkout__total-final'>Total dos produtos: <strong data-total-pagar>" +
+      escapar(totalTxt) +
+      "</strong></p>";
     if (estado.modo !== "delivery") {
-      preencher(
-        sub +
-          "<p class='checkout__total-final'>Total a pagar: <strong data-total-pagar>" +
-          escapar(textoTotal(dados.subtotal, null, consultar)) +
-          "</strong></p>"
-      );
+      preencher(sub + total);
       return;
     }
-    var srv = servico();
-    var partes = [sub];
-    var taxa = taxaCentavos();
-    if (taxa != null) {
-      var detalhe = estado.veiculo === "carro" ? "carro" : "moto";
-      if (estado.faixa) {
-        detalhe += ", " + rotuloFaixa(estado.faixa);
-        if (estado.faixaManual) detalhe += ", escolhida à mão";
-      }
-      if (estado.distancia && srv) {
-        partes.push(
-          "<p class='checkout__ajuda'>Distância: " + escapar(srv.textoDistancia(estado.distancia)) + "</p>"
-        );
-      }
-      partes.push(
-        "<p>Entrega (" +
-          escapar(detalhe) +
-          "): <strong data-taxa-entrega>" +
-          formatarReais(taxa) +
-          "</strong></p>"
-      );
-      partes.push(
-        "<p class='checkout__total-final'>Total a pagar: <strong data-total-pagar>" +
-          escapar(textoTotal(dados.subtotal, taxa, consultar)) +
-          "</strong></p>"
-      );
-    } else if (estado.geoFalhou) {
-      partes.push(
-        "<p>Entrega: <strong>será confirmada no WhatsApp</strong></p>"
-      );
-      partes.push(
-        "<p class='checkout__nota'>Não localizamos o ponto no mapa. Escolha a faixa à mão ou siga: a taxa de entrega será confirmada no WhatsApp.</p>"
-      );
-    } else {
-      partes.push(
-        "<p>Entrega: <strong>será confirmada no WhatsApp</strong></p>"
-      );
-      partes.push(
-        "<p class='checkout__nota'>Calcule a entrega para ver a taxa e o total a pagar, ou siga: a taxa será confirmada no WhatsApp.</p>"
-      );
-    }
-    preencher(partes.join(""));
+    var nota = typeof TAXA_ENTREGA_NOTA === "string" && TAXA_ENTREGA_NOTA
+      ? TAXA_ENTREGA_NOTA
+      : "Taxa de entrega: a combinar pelo WhatsApp (varia conforme a localização e o horário)";
+    preencher(
+      sub +
+        "<p class='checkout__nota' data-taxa-nota>" + escapar(nota) + "</p>" +
+        total
+    );
   }
 
   function montarMensagem() {
@@ -537,6 +510,9 @@
         linhas.push(
           (ponto.precisao === "localizacao" ? "Localização atual no mapa: " : "Ponto no mapa: ") + linkDoPonto(ponto)
         );
+      } else if (estado.rua.trim()) {
+        var busca = [estado.rua.trim(), numTexto, estado.bairro.trim(), "Manaus", "AM"].filter(Boolean).join(", ");
+        linhas.push("Endereço digitado no mapa: https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(busca));
       }
     }
     if (estado.observacao && estado.observacao.trim()) {
@@ -557,25 +533,36 @@
       ? (typeof precoRotulo === "function" ? precoRotulo(null) : "Preço a consultar")
       : formatarReaisMsg(dados.subtotal)));
     if (estado.modo === "delivery") {
-      var srv = servico();
-      var taxa = taxaCentavos();
-      if (estado.distancia && srv) linhas.push("Distância: " + srv.textoDistancia(estado.distancia));
-      if (taxa != null) {
-        var det = estado.veiculo === "carro" ? "carro" : "moto";
-        if (estado.faixa) {
-          det += ", " + estado.faixa.rotulo;
-          if (estado.faixaManual) det += ", escolhida à mão";
-        }
-        linhas.push("Entrega (" + det + "): " + formatarReaisMsg(taxa));
-        linhas.push("Total: " + textoTotalMsg(dados.subtotal, taxa, dados.consultar || dados.subtotal == null));
-      } else {
-        linhas.push("Entrega: a confirmar no WhatsApp");
-        linhas.push("Total: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
-      }
-    } else {
-      linhas.push("Total: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
+      var nota = typeof TAXA_ENTREGA_NOTA === "string" && TAXA_ENTREGA_NOTA
+        ? TAXA_ENTREGA_NOTA
+        : "Taxa de entrega: a combinar pelo WhatsApp (varia conforme a localização e o horário)";
+      linhas.push(nota);
     }
+    linhas.push("Total dos produtos: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
+    var pag = textoPagamentoMensagem();
+    if (pag) linhas.push(pag);
     return linhas.join("\n");
+  }
+
+  /* Dinheiro só na retirada. Na entrega o Pix é a única forma. */
+  function pagamentoEscolhido() {
+    if (estado.modo !== "retirada") return "pix";
+    var marcado = $("input[name='pagamento-retirada']:checked");
+    return marcado && marcado.value === "dinheiro" ? "dinheiro" : "pix";
+  }
+
+  function textoPagamentoMensagem() {
+    var p = typeof PAGAMENTO !== "undefined" ? PAGAMENTO : null;
+    if (estado.modo === "delivery") {
+      return (p && p.entrega) || "Pagamento: somente Pix, pago antes, combinado no WhatsApp.";
+    }
+    if (estado.modo === "retirada") {
+      if (pagamentoEscolhido() === "dinheiro") {
+        return (p && p.retiradaDinheiro) || "Pagamento: dinheiro na retirada.";
+      }
+      return (p && p.retiradaPix) || "Pagamento: Pix na retirada.";
+    }
+    return "";
   }
 
   function podeFinalizar() {
@@ -585,12 +572,12 @@
   function camposObrigatorios() {
     if (estado.modo === "retirada") {
       return [
-        { id: "nome-retirada", rotulo: "Primeiro nome", tipo: "nome", erroSel: "[data-erro-nome-retirada]" },
+        { id: "nome-retirada", rotulo: "Nome", tipo: "nome", erroSel: "[data-erro-nome-retirada]" },
       ];
     }
     if (estado.modo === "delivery") {
       return [
-        { id: "nome-delivery", rotulo: "Primeiro nome", tipo: "nome", erroSel: "[data-erro-nome-delivery]" },
+        { id: "nome-delivery", rotulo: "Nome", tipo: "nome", erroSel: "[data-erro-nome-delivery]" },
         { id: "end-rua", rotulo: "Rua", tipo: "texto", erroSel: "[data-erro-end-rua]", vazio: "Preencha a rua." },
         { id: "end-bairro", rotulo: "Bairro", tipo: "texto", erroSel: "[data-erro-end-bairro]", vazio: "Preencha o bairro." },
       ];
@@ -708,7 +695,28 @@
     });
     atualizarAvisoFaltando();
     atualizarDicaReferencia();
+    atualizarNotaEndereco();
     return ok;
+  }
+
+  function atualizarNotaEndereco() {
+    var nota = $("[data-endereco-enviado]");
+    if (!nota) return;
+    if (estado.modo !== "delivery") {
+      nota.hidden = true;
+      return;
+    }
+    if (estado.escolhido && estado.escolhido.precisao === "localizacao") {
+      nota.hidden = false;
+      nota.textContent = "A mensagem leva o ponto da sua localização atual.";
+      return;
+    }
+    if (estado.localDescartada) {
+      nota.hidden = false;
+      nota.textContent = "Você alterou o endereço. A mensagem leva o que está digitado, e não o ponto antigo da localização.";
+      return;
+    }
+    nota.hidden = true;
   }
 
   function podeAbrir() {
@@ -732,6 +740,8 @@
       d.classList.add("is-fallback");
     }
     document.documentElement.classList.add("checkout-aberto");
+    var painel = $("[data-apos-envio]");
+    if (painel) painel.hidden = true;
     mostrarPasso("resumo");
   }
 
@@ -753,13 +763,79 @@
   }
 
   function depoisDeEnviarWhatsApp() {
-    // A localização não fica guardada depois do envio.
-    if (estado.escolhido && estado.escolhido.precisao === "localizacao") limparCalculo();
-    estado.observacao = "";
-    $$("[data-observacao]").forEach(function (el) {
-      el.value = "";
-    });
+    var painel = $("[data-apos-envio]");
+    if (painel) {
+      painel.hidden = false;
+      var aviso = painel.querySelector("[data-copiado]");
+      if (aviso) aviso.hidden = true;
+      try {
+        painel.scrollIntoView({ block: "nearest" });
+      } catch (e) {}
+    }
+  }
+
+  function textoPedidoAtual() {
+    return montarMensagem();
+  }
+
+  function abrirWhatsAppDeNovo() {
+    var url = urlWhatsApp(textoPedidoAtual());
+    if (!url) return;
+    var janela = window.open(url, "_blank");
+    if (janela) {
+      try { janela.opener = null; } catch (e) {}
+    }
+  }
+
+  function copiarPedido() {
+    var texto = textoPedidoAtual();
+    var aviso = $("[data-copiado]");
+    function ok() {
+      if (!aviso) return;
+      aviso.hidden = false;
+      aviso.textContent = "Pedido copiado.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(ok, function () {
+        copiarPedidoFallback(texto);
+        ok();
+      });
+      return;
+    }
+    copiarPedidoFallback(texto);
+    ok();
+  }
+
+  function copiarPedidoFallback(texto) {
+    var ta = document.createElement("textarea");
+    ta.value = texto;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+  }
+
+  function novoPedido() {
     if (window.MF && typeof MF.limparPedido === "function") MF.limparPedido();
+    estado.nome = "";
+    estado.rua = "";
+    estado.numero = "";
+    estado.bairro = "";
+    estado.referencia = "";
+    estado.observacao = "";
+    estado.usouLocalizacao = false;
+    estado.localDescartada = false;
+    estado.escolhido = null;
+    ["nome-retirada", "nome-delivery", "end-rua", "end-numero", "end-bairro", "end-referencia"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    $$("[data-observacao]").forEach(function (el) { el.value = ""; });
+    var painel = $("[data-apos-envio]");
+    if (painel) painel.hidden = true;
     fechar();
   }
 
@@ -996,11 +1072,10 @@
         escapar(r.rotulo || r.label || "") +
         (r.bairro ? "" : " (bairro não identificado)") +
         "</p>" +
-        "<p class='checkout__ajuda'>A taxa usa o ponto da sua localização. Se a entrega for em outro endereço, digite-o e toque em Calcular entrega.</p>";
+        "<p class='checkout__ajuda'>O link do mapa na mensagem usa este ponto. Se a entrega for em outro endereço, digite a rua e o bairro.</p>";
     } else {
       box.innerHTML =
-        "<p class='checkout__resultado-texto'>Recebemos a sua localização, mas não achamos o nome da rua. A taxa foi calculada pelo ponto. Complete rua, número e bairro nos campos.</p>" +
-        "<p class='checkout__ajuda'>Se a entrega for em outro endereço, digite-o e toque em Calcular entrega.</p>";
+        "<p class='checkout__resultado-texto'>Recebemos a sua localização, mas não achamos o nome da rua. Complete rua e bairro nos campos. O link do mapa usa o ponto recebido.</p>";
     }
   }
 
@@ -1056,20 +1131,17 @@
         }
         setErro($("[data-erro-endereco]"), "");
         mostrarResultadoLocal(r);
-        setStatus("Calculando a distância até a sua localização…");
-        return aplicarDestino(ponto, {
-          seq: seq,
-          manterStatus: true,
-          prefixoStatus: r ? "Localização usada." : "Localização usada, sem o nome da rua.",
-          rolarPara: "endereco",
-        }).then(function () {
-          if (seq !== calcSeq) return;
-          atualizarLinkWhatsApp();
-        });
+        estado.geoFalhou = !r;
+        estado.usouLocalizacao = true;
+        estado.localDescartada = false;
+        setStatus(r ? "Localização usada. Confira a rua e o bairro. Se mudar o endereço, a mensagem passa a usar o texto digitado." : "Localização usada, sem o nome da rua. Complete os campos.");
+        atualizarTotais();
+        atualizarLinkWhatsApp();
+        rolarAteEndereco();
       })
       .catch(function () {
         if (seq !== calcSeq) return;
-        setStatus("Não deu para calcular a distância agora. Escolha a faixa à mão ou siga: a taxa será confirmada no WhatsApp.", "erro");
+        setStatus("Não deu para buscar o endereço agora. Digite a rua e o bairro.", "erro");
       })
       .then(function () {
         geoOcupado(false);
@@ -1137,15 +1209,10 @@
         setErro($("[data-erro-endereco]"), "");
         if (campo === "rua" || campo === "numero" || campo === "bairro") {
           marcarCampo(el, false, "[data-erro-end-" + campo + "]", "");
-        }
-        // Pela localização atual, a taxa usa o ponto do aparelho: completar
-        // número, referência ou corrigir a rua não desfaz o cálculo.
-        // Pela busca do endereço, mudar o texto pede um novo cálculo.
-        var porLocal = estado.escolhido && estado.escolhido.precisao === "localizacao";
-        if (!porLocal && (estado.escolhido || estado.distancia || estado.geoFalhou || estado.resultados.length)) {
-          limparCalculo();
-          atualizarVeiculo();
-          atualizarTotais();
+          if (estado.usouLocalizacao && estado.escolhido && estado.escolhido.precisao === "localizacao") {
+            estado.escolhido = null;
+            estado.localDescartada = true;
+          }
         }
         atualizarLinkWhatsApp();
       });
@@ -1232,6 +1299,15 @@
     $$("input[name='modo-receber']").forEach(function (el) {
       el.addEventListener("change", function () {
         estado.modo = el.value;
+        estado.pagamento = pagamentoEscolhido();
+        atualizarLinkWhatsApp();
+      });
+    });
+
+    $$("input[name='pagamento-retirada']").forEach(function (el) {
+      el.addEventListener("change", function () {
+        estado.pagamento = pagamentoEscolhido();
+        atualizarLinkWhatsApp();
       });
     });
   }
@@ -1290,9 +1366,17 @@
         }
         setErro(erro, "");
         estado.modo = escolhido.value;
+        estado.pagamento = pagamentoEscolhido();
         atualizarBlocoDados();
         mostrarPasso("dados");
       });
+
+    var deNovo = $("[data-wa-de-novo]");
+    if (deNovo) deNovo.addEventListener("click", abrirWhatsAppDeNovo);
+    var copiar = $("[data-copiar-pedido]");
+    if (copiar) copiar.addEventListener("click", copiarPedido);
+    var novo = $("[data-novo-pedido]");
+    if (novo) novo.addEventListener("click", novoPedido);
 
     $$("[data-checkout-voltar]").forEach(function (el) {
       el.addEventListener("click", function () {

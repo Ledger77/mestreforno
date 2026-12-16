@@ -12,18 +12,10 @@ const UAS = {
 };
 const VIEWPORTS = [[320, 640], [360, 800], [384, 854], [390, 844], [412, 915], [430, 932], [768, 1024]];
 
-async function adicionarLoteMinimo(page, tamanho = "15cm", sabores = ["calabresa"]) {
-  const abrir = page.locator(`[data-abrir-lote="${tamanho}"]`).first();
-  await abrir.scrollIntoViewIfNeeded();
-  await abrir.click();
-  await page.locator("[data-lote]").waitFor({ state: "visible" });
-  for (const box of await page.locator('input[name="sabor"]').all()) {
-    await box.uncheck();
-  }
-  for (const s of sabores) {
-    await page.locator(`#sabor-${s}`).check();
-  }
-  await page.locator("[data-lote-adicionar]").click();
+async function adicionarLoteMinimo(page, formato = "assada", sabor = "calabresa") {
+  const btn = page.locator(`[data-bandeja-mais="bandeja-${formato}:${sabor}"]`);
+  await btn.scrollIntoViewIfNeeded();
+  await btn.click();
   await page.waitForFunction(() => document.documentElement.classList.contains("tem-pedido"));
 }
 
@@ -67,9 +59,9 @@ for (const [w, h] of VIEWPORTS) {
     await page.waitForTimeout(400);
     await checar(page, `${tag} | carrinho vazio`);
 
-    await adicionarLoteMinimo(page, "7cm", ["calabresa"]);
-    await adicionarLoteMinimo(page, "15cm", ["mussarela"]);
-    await adicionarLoteMinimo(page, "15cm", ["calabresa", "presunto"]);
+    await adicionarLoteMinimo(page, "assada", "calabresa");
+    await adicionarLoteMinimo(page, "pre-assada", "mussarela");
+    await adicionarLoteMinimo(page, "assada", "mista");
     await page.waitForTimeout(300);
     await checar(page, `${tag} | 3 itens no carrinho`);
 
