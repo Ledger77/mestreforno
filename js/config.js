@@ -84,39 +84,15 @@ const PAGAMENTO = {
 };
 
 /*
-  Entrega — sem tabela de taxa.
-  A taxa não é calculada no site. O total do checkout é só das
-  bandejas. O texto abaixo entra no checkout e na mensagem do WhatsApp.
-  origem: ponto de onde a entrega sai (também usado na geocodificação
-  reversa do botão "Usar minha localização atual").
-  manaus: recorte aceito nessa localização (viewbox oeste, norte, leste, sul).
+  Entrega — sem tabela de taxa e sem localização do aparelho.
+  A taxa não é calculada no site. O total do checkout é só dos produtos.
+  O texto abaixo entra no checkout e na mensagem do WhatsApp.
 */
 const TAXA_ENTREGA_NOTA =
   "Taxa de entrega: a combinar pelo WhatsApp (varia conforme a localização e o horário)";
 
 const ENTREGA = {
   nota: TAXA_ENTREGA_NOTA,
-  origem: {
-    logradouro: "Rua Grande Cidade (antiga Rua Vinte e Cinco de Dezembro)",
-    numero: "110",
-    bairro: "Compensa 2",
-    cidade: "Manaus",
-    uf: "AM",
-    cep: "69035-650",
-    referencia: "Final da rua, portão marrom de ferro com listras brancas",
-    lat: -3.1054946,
-    lon: -60.0586411,
-  },
-  manaus: {
-    oeste: -60.15,
-    norte: -2.92,
-    leste: -59.86,
-    sul: -3.2,
-  },
-  nominatim: "https://nominatim.openstreetmap.org/search",
-  nominatimReverso: "https://nominatim.openstreetmap.org/reverse",
-  photon: "https://photon.komoot.io/api/",
-  photonReverso: "https://photon.komoot.io/reverse",
 };
 
 

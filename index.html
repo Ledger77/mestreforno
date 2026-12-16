@@ -493,7 +493,7 @@
         <div class="info-grid">
           <article class="panel">
             <h3>Entrega</h3>
-            <p>Entrega em Compensa, Manaus/AM. A taxa é a combinar pelo WhatsApp: varia conforme a localização e o horário. No pedido, o total é só dos produtos. Pagamento somente Pix, pago antes. Você informa o endereço ou usa a localização atual.</p>
+            <p>Entrega em Compensa, Manaus/AM. A taxa é a combinar pelo WhatsApp: varia conforme a localização e o horário. No pedido, o total é só dos produtos. Pagamento somente Pix, pago antes. Você informa o endereço no pedido.</p>
           </article>
           <article class="panel">
             <h3>Horário</h3>
@@ -714,14 +714,6 @@
             <legend>Coloque o endereço de entrega</legend>
             <p class="checkout__ajuda">O local onde você vai receber o pedido.</p>
 
-            <div class="checkout__geo">
-              <button type="button" class="btn btn--ghost-ink checkout__geo-btn" data-usar-localizacao aria-describedby="geo-privacidade">
-                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6.5-5.6-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                <span data-geo-rotulo>Usar minha localização atual</span>
-              </button>
-              <p class="checkout__ajuda checkout__geo-privacidade" id="geo-privacidade">Usada só nesta visita, para achar rua e bairro e pôr o link do mapa na mensagem. Não fica guardada em servidor (não temos cadastro); o ponto só passa pelos mapas abertos do OpenStreetMap. Se preferir, digite o endereço.</p>
-            </div>
-
             <div class="checkout__linha">
               <div>
                 <label class="campo" for="end-rua">Rua <span class="obrigatorio" aria-hidden="true">*</span></label>
@@ -741,16 +733,12 @@
             <input type="text" id="end-referencia" name="referencia" maxlength="120" placeholder="Ex.: portão 2, perto da praça" aria-describedby="ajuda-end-referencia">
             <p class="checkout__ajuda" id="ajuda-end-referencia" data-dica-referencia hidden>Sem número? Uma referência ajuda a encontrar o local, como o portão, a recepção ou um ponto conhecido.</p>
             <p class="erro" data-erro-endereco role="alert" hidden></p>
-            <p class="checkout__ajuda" data-endereco-enviado hidden></p>
-            <p class="checkout__geo-status" data-geo-status role="status" aria-live="polite" hidden></p>
-            <div class="checkout__resultado" data-geo-resultado hidden></div>
           </fieldset>
 
           <label class="campo" for="obs-delivery">Observação (opcional)</label>
           <textarea id="obs-delivery" name="observacao" data-observacao rows="3" maxlength="200" placeholder="Ex.: sem cebola"></textarea>
           <div class="checkout__totais" data-checkout-totais></div>
           <p class="checkout__nota">Pagamento: somente Pix, pago antes, combinado no WhatsApp.</p>
-          <p class="checkout__atribuicao">Busca do endereço a partir da localização: OpenStreetMap (Nominatim e Photon).</p>
 
           <div class="checkout__acoes">
             <p class="checkout__faltando" id="faltando-delivery" data-checkout-faltando role="status" aria-live="polite" hidden></p>
@@ -776,7 +764,6 @@
   <script src="js/config.js" defer></script>
   <script src="js/cardapio.js" defer></script>
   <script src="js/main.js" defer></script>
-  <script src="js/entrega.js" defer></script>
   <script src="js/checkout.js" defer></script>
   <script src="js/busca.js" defer></script>
   <script src="js/horario.js" defer></script>
