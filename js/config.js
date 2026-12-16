@@ -188,7 +188,7 @@ const BANDEJA = {
     {
       id: "pre-assada",
       nome: "Pré-assada",
-      texto: "Para aquecer em casa no forno ou no micro-ondas. No micro-ondas, passe as mini pizzas para um prato.",
+      texto: "Para aquecer em casa no forno ou no micro-ondas.",
     },
   ],
 };

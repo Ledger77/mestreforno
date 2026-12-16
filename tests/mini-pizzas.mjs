@@ -26,7 +26,7 @@ const browser = await chromium.launch({ channel: "chrome" });
   const txt = await page.locator("[data-mini-pizzas]").innerText();
   ok("regras: bandeja de 5, R$ 6,00, sem tamanho em cm", /5 mini pizzas/.test(txt) && /R\$\s*6,00/.test(txt) && !/7 cm/.test(txt) && !/15 cm/.test(txt) && !/50 unidades/.test(txt));
   ok("quatro sabores e dois formatos", /Calabresa/.test(txt) && /Mussarela/.test(txt) && /Presunto/.test(txt) && /Mista/.test(txt) && /Assada/.test(txt) && /Pré-assada/.test(txt));
-  ok("aquecer no forno ou micro-ondas, passando para um prato", /forno ou no micro-ondas/.test(txt) && /passe para um prato/.test(txt) && !/air fryer/i.test(txt) && !/isopor/i.test(txt));
+  ok("aquecer no forno ou micro-ondas", /forno ou no micro-ondas/.test(txt) && !/passe para um prato/.test(txt) && !/air fryer/i.test(txt) && !/isopor/i.test(txt));
   ok("sem cardápio antigo", await page.locator("#cardapio").getByText("Coxinha", { exact: false }).count() === 0 && await page.locator("#cardapio").getByText("7 cm").count() === 0);
   ok("preço só por bandeja", (await page.locator(".price__unidade").first().innerText()).toLowerCase().includes("bandeja"));
 

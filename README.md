@@ -18,7 +18,7 @@ Abra `http://localhost:8000/`. Para ver como no GitHub Pages, sirva a pasta pai 
 
 O único produto é a bandeja de mini pizza: 5 unidades, um sabor só, R$ 6,00. Sabores, formatos e o preço ficam em **`js/config.js`**, na constante `BANDEJA` (`centavos: 600`). O preço é sempre por bandeja.
 
-Formatos: assada (pronta para comer) e pré-assada (aquecer no forno ou no micro-ondas; no micro-ondas, passar para um prato).
+Formatos: assada (pronta para comer) e pré-assada (aquecer no forno ou no micro-ondas).
 
 O par foto/formato fica só em `FOTOS_FORMATO` (`assada: "prato"`, `"pre-assada": "isopor"`). Troque esses dois valores para inverter.
 
