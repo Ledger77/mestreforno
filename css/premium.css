@@ -1,6 +1,6 @@
 /*
   Componentes de mídia e do cardápio: hero, forno, vídeos (com botão de
-  pausar), Instagram, busca, quantidade e fotos da história.
+  pausar), Instagram, busca e quantidade.
   Tokens em styles.css. Movimento em direcao.css.
 */
 
@@ -252,98 +252,10 @@ body {
   }
 }
 
-/* História: fotos (1 grande + 2 deslocadas), legendas numeradas */
-.historia-fotos {
-  display: grid;
-  gap: 2rem;
-  margin-top: 4rem;
-}
-
-.historia-foto {
-  margin: 0;
-}
-
-.historia-foto img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: var(--radius-m);
-  background: var(--carvao-800);
-}
-
-.historia-foto figcaption {
-  display: flex;
-  gap: 0.75rem;
-  align-items: baseline;
-  margin-top: 0.75rem;
-  max-width: 48ch;
-  font-size: var(--fs-small);
-  color: var(--tinta-600);
-}
-
-.historia-foto .fig {
-  flex: 0 0 auto;
-  font-size: var(--fs-eyebrow);
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.historia-clip__frame {
-  position: relative;
-}
-
-.historia-clip__video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-m);
-  object-fit: cover;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.historia-clip__video.is-tocando {
-  opacity: 1;
-}
-
-.historia-clip__toggle {
-  right: 0.75rem;
-  bottom: 0.75rem;
-}
-
-@media (min-width: 860px) {
-  .historia-fotos {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 1.5rem;
-    row-gap: 2.5rem;
-    align-items: start;
-  }
-
-  .historia-foto--grande {
-    grid-column: 1 / span 7;
-    grid-row: 1 / span 2;
-  }
-
-  .historia-clip {
-    grid-column: 9 / span 4;
-    margin-top: 4rem;
-  }
-
-  .historia-foto--fritura {
-    grid-column: 8 / span 5;
-  }
-}
-
 /* Vídeos não carregam com "reduzir movimento" (main.js); escondidos por garantia. */
 @media (prefers-reduced-motion: reduce) {
   .hero__video,
   .assinatura__video,
-  .historia-clip__video,
   .video-toggle {
     display: none !important;
   }

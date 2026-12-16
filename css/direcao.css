@@ -216,8 +216,7 @@
       Com menos movimento os vídeos nem carregam. */
 @media (prefers-reduced-motion: no-preference) {
   .hero__video,
-  .assinatura__video,
-  .historia-clip__video {
+  .assinatura__video {
     transition: opacity 400ms ease;
   }
 }

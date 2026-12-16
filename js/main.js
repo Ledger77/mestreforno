@@ -534,14 +534,6 @@
       });
     }
 
-    var clip = document.querySelector(".historia-clip__video");
-    if (clip && clip.getAttribute("data-src") && podeVideo()) {
-      var frame = clip.closest(".historia-clip__frame");
-      aoAparecer(clip, function () {
-        ligarVideo(clip, clip.getAttribute("data-src"), frame && frame.querySelector("[data-video-toggle]"));
-      });
-    }
-
     // Se a pessoa ativar "reduzir movimento" com a página aberta, os vídeos param
     // (o CSS também os esconde nesse caso).
     var aoMudar = function () {
