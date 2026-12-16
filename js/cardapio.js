@@ -58,7 +58,7 @@ function miniPizzaValidar(lote) {
   var passo = typeof BANDEJA !== "undefined" && BANDEJA ? BANDEJA.passo : 1;
   var max = typeof BANDEJA !== "undefined" && BANDEJA ? BANDEJA.quantidadeMaxima : 30;
   if (!lote || !bandejaFormato(lote.formato)) return { ok: false, erro: "Escolha assada ou pré-assada." };
-  if (!bandejaSabor(lote.sabor)) return { ok: false, erro: "Escolha um sabor. Cada bandeja é de um sabor só." };
+  if (!bandejaSabor(lote.sabor)) return { ok: false, erro: "Escolha um sabor. É um sabor por bandeja." };
   var q = Math.floor(Number(lote.quantidade) || 0);
   if (q < 1) return { ok: false, erro: "Escolha pelo menos 1 bandeja." };
   if (q > max) return { ok: false, erro: "O máximo neste pedido é " + max + " bandejas deste sabor." };

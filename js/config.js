@@ -121,7 +121,7 @@ const ENTREGA = {
 
 
 /*
-  Único produto: bandeja com 5 mini pizzas, um sabor só.
+  Único produto: bandeja com 5 mini pizzas, um sabor por bandeja.
   Preço em CENTAVOS, sempre por bandeja (600 = R$ 6,00).
   Nunca mostre preço por pizza.
 */
