@@ -63,9 +63,9 @@ O endereço da casa fica em `js/config.js` (`RETIRADA`). No delivery, o cliente 
 
 `tests/campos-obrigatorios.mjs` confere o asterisco nos campos exigidos (retirada: primeiro nome; entrega: primeiro nome, rua e bairro — o número é opcional e, vazio, vai como S/N na mensagem), a legenda «* Campos obrigatórios», o aviso «Falta preencher: …» na barra do checkout quando o envio está bloqueado, e o foco no primeiro campo faltante ao tocar no botão. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/campos-obrigatorios.mjs`.
 
-## Teste da entrega e da localização
+## Teste da entrega
 
-`tests/entrega-localizacao.mjs` confere que não há tabela de taxa por km, que o total é só das bandejas, que a nota “a combinar” entra no checkout e na mensagem, e que “Usar minha localização atual” ainda preenche rua e bairro e põe o link do Google Maps. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/entrega-localizacao.mjs` (precisa do Playwright e do Chrome).
+`tests/entrega-localizacao.mjs` confere que não há tabela de taxa por km, que o total é só dos produtos, que a nota “a combinar” entra no checkout e na mensagem, e que o endereço digitado ganha um link de busca do Google Maps. Não há botão de localização do aparelho. Uso: `MF_URL=http://127.0.0.1:8765/ node tests/entrega-localizacao.mjs` (precisa do Playwright e do Chrome).
 
 ## Teste de largura no celular
 
@@ -73,6 +73,6 @@ O endereço da casa fica em `js/config.js` (`RETIRADA`). No delivery, o cliente 
 
 ## Taxa de entrega
 
-Não há tabela por km. Na entrega, o checkout mostra o total só das bandejas e a nota `Taxa de entrega: a combinar pelo WhatsApp (varia conforme a localização e o horário)`. A mesma frase entra na mensagem do WhatsApp. Na retirada não há essa nota: o total é o das bandejas.
+Não há tabela por km. Na entrega, o checkout mostra o total só dos produtos e a nota `Taxa de entrega: a combinar pelo WhatsApp (varia conforme a localização e o horário)`. A mesma frase entra na mensagem do WhatsApp. Na retirada não há essa nota: o total é o dos produtos.
 
-O botão **Usar minha localização atual** continua preenchendo rua e bairro (geocodificação reversa no OpenStreetMap) e colocando um link do Google Maps com o ponto na mensagem. O endereço digitado, sem localização, ganha um link de busca do Google Maps. O número da casa segue opcional e, vazio, vai como S/N.
+O endereço é digitado no pedido. A mensagem leva um link de busca do Google Maps com esse texto. O número da casa segue opcional e, vazio, vai como S/N.
