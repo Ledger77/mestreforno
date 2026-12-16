@@ -1718,3 +1718,25 @@ html:not(.js) .lote__figura[hidden] {
     justify-self: stretch;
   }
 }
+
+/* Ícones à esquerda dos itens da coluna Pedido do rodapé. */
+.footer__icone {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--yellow);
+}
+
+.footer-links a .footer__icone {
+  margin-right: 0.6rem;
+}
+
+.footer__col .footer__email {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.footer__email .footer__icone {
+  margin-top: 0.15em;
+}
