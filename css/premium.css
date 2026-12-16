@@ -567,7 +567,8 @@ body {
 }
 
 .qty [data-qty],
-.qty [data-bandeja-qtd] {
+.qty [data-bandeja-qtd],
+.qty [data-cento-qtd] {
   min-width: 1.75rem;
   text-align: center;
   font-weight: 800;
@@ -585,7 +586,8 @@ body {
 }
 
 .item.is-escolhido .qty [data-qty],
-.item.is-escolhido .qty [data-bandeja-qtd] {
+.item.is-escolhido .qty [data-bandeja-qtd],
+.item.is-escolhido .qty [data-cento-qtd] {
   color: var(--yellow);
 }
 

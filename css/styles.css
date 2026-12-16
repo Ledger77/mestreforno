@@ -956,6 +956,36 @@ html.nav-open body {
   color: var(--tinta-600);
 }
 
+.festa {
+  margin-top: 1.75rem;
+}
+.festa__titulo {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+.festa .menu-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .festa .menu-grid {
+    grid-template-columns: minmax(0, 36rem);
+  }
+}
+@media (max-width: 639px) {
+  .festa .item {
+    flex-direction: column;
+    gap: 0;
+  }
+  .festa .item > picture,
+  .festa .item img {
+    width: 100%;
+    height: auto;
+    flex: none;
+    aspect-ratio: 1 / 1;
+  }
+}
+
 .menu-grid {
   list-style: none;
   margin: 1.25rem 0 0;

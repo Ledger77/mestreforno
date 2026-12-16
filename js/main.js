@@ -70,7 +70,19 @@
     var out = [];
     var vistos = {};
     var max = typeof BANDEJA !== "undefined" && BANDEJA ? BANDEJA.quantidadeMaxima : 30;
+    var maxCento = typeof CENTO !== "undefined" && CENTO ? CENTO.quantidadeMaxima : 10;
     (lista || []).forEach(function (lote) {
+      if (lote && lote.tipo === "cento") {
+        var qc = Math.floor(Number(lote.quantidade) || 0);
+        if (qc < 1) return;
+        if (vistos.cento != null) {
+          out[vistos.cento].quantidade = Math.min(out[vistos.cento].quantidade + qc, maxCento);
+          return;
+        }
+        vistos.cento = out.length;
+        out.push({ tipo: "cento", quantidade: Math.min(qc, maxCento) });
+        return;
+      }
       var v = typeof miniPizzaValidar === "function" ? miniPizzaValidar(lote) : null;
       if (!v || !v.ok) return;
       var chave = bandejaChave(v.formato, v.sabor);
@@ -122,10 +134,24 @@
     } catch (e) {}
   }
 
-  function totalUnidades(pedido) {
+    function totalUnidades(pedido) {
     return (pedido && pedido.lotes ? pedido.lotes : []).reduce(function (s, l) {
       return s + (Number(l.quantidade) || 0);
     }, 0);
+  }
+
+  function rotuloItens(pedido) {
+    var bandejas = 0;
+    var centos = 0;
+    (pedido && pedido.lotes ? pedido.lotes : []).forEach(function (l) {
+      var q = Number(l.quantidade) || 0;
+      if (l.tipo === "cento") centos += q;
+      else bandejas += q;
+    });
+    var partes = [];
+    if (bandejas) partes.push(bandejas + (bandejas === 1 ? " bandeja" : " bandejas"));
+    if (centos) partes.push(centos + (centos === 1 ? " cento" : " centos"));
+    return partes.join(" e ");
   }
 
   function resumoPedido(pedido) {
@@ -145,14 +171,13 @@
       document.querySelectorAll("[data-pedido-badge]").forEach(function (el) {
         el.textContent = String(n);
       });
+      var textoItens = rotuloItens(pedido);
       document.querySelectorAll("[data-header-pedido]").forEach(function (el) {
         el.hidden = n === 0;
-        el.setAttribute("aria-label", n ? ("Pedido, " + n + (n === 1 ? " bandeja" : " bandejas")) : "Pedido");
+        el.setAttribute("aria-label", textoItens ? "Pedido, " + textoItens : "Pedido");
       });
       if (rotulo) {
-        rotulo.textContent = n
-          ? n + (n === 1 ? " bandeja" : " bandejas")
-          : "Nenhum item ainda";
+        rotulo.textContent = textoItens || "Nenhum item ainda";
       }
       if (subEl) {
         subEl.hidden = n === 0;
@@ -169,6 +194,16 @@
         el.textContent = String(q);
         var card = el.closest && el.closest(".item");
         if (card) card.classList.toggle("is-escolhido", q > 0);
+      });
+      var qCento = 0;
+      var ic;
+      for (ic = 0; ic < pedido.lotes.length; ic++) {
+        if (pedido.lotes[ic].tipo === "cento") qCento = pedido.lotes[ic].quantidade;
+      }
+      document.querySelectorAll("[data-cento-qtd]").forEach(function (el) {
+        el.textContent = String(qCento);
+        var cardC = el.closest && el.closest(".item");
+        if (cardC) cardC.classList.toggle("is-escolhido", qCento > 0);
       });
       if (bar) {
         bar.classList.toggle("tem-itens", n > 0);
@@ -200,12 +235,30 @@
     function indiceLote(id) {
       var i;
       for (i = 0; i < pedido.lotes.length; i++) {
+        if (id === "cento" && pedido.lotes[i].tipo === "cento") return i;
+        if (pedido.lotes[i].tipo === "cento") continue;
         if (bandejaChave(pedido.lotes[i].formato, pedido.lotes[i].sabor) === id) return i;
       }
       return -1;
     }
 
     function mudar(id, delta) {
+      if (id === "cento") {
+        var maxC = typeof CENTO !== "undefined" && CENTO ? CENTO.quantidadeMaxima : 10;
+        var ic = indiceLote("cento");
+        if (ic < 0) {
+          if (delta <= 0) return;
+          pedido.lotes.push({ tipo: "cento", quantidade: 1 });
+        } else {
+          var prox = (Number(pedido.lotes[ic].quantidade) || 0) + delta;
+          if (prox < 1) pedido.lotes.splice(ic, 1);
+          else pedido.lotes[ic].quantidade = Math.min(prox, maxC);
+        }
+        gravarPedido(pedido);
+        atualizarControles();
+        if (delta > 0) animarCarrinho();
+        return;
+      }
       var i = indiceLote(id);
       var passo = typeof BANDEJA !== "undefined" && BANDEJA ? BANDEJA.passo : 1;
       var max = typeof BANDEJA !== "undefined" && BANDEJA ? BANDEJA.quantidadeMaxima : 30;
@@ -263,6 +316,7 @@
     window.MF = window.MF || {};
     MF.lerPedido = function () {
       return { lotes: (pedido.lotes || []).map(function (l) {
+        if (l.tipo === "cento") return { tipo: "cento", quantidade: l.quantidade };
         return { formato: l.formato, sabor: l.sabor, quantidade: l.quantidade };
       }) };
     };
@@ -534,6 +588,12 @@
 
   function iniciarBandejas() {
     document.addEventListener("click", function (ev) {
+      var maisCento = ev.target.closest && ev.target.closest("[data-cento-mais]");
+      var menosCento = ev.target.closest && ev.target.closest("[data-cento-menos]");
+      if (maisCento || menosCento) {
+        if (window.MF && typeof MF.alterarItem === "function") MF.alterarItem("cento", maisCento ? 1 : -1);
+        return;
+      }
       var mais = ev.target.closest && ev.target.closest("[data-bandeja-mais]");
       var menos = ev.target.closest && ev.target.closest("[data-bandeja-menos]");
       var id = mais ? mais.getAttribute("data-bandeja-mais") : menos ? menos.getAttribute("data-bandeja-menos") : "";

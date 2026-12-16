@@ -88,6 +88,33 @@ const browser = await chromium.launch({ channel: "chrome" });
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "pt-BR" });
   const page = await ctx.newPage();
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  const card = await page.locator("[data-festa]").innerText();
+  ok("cento: nome, 100 assadas e R$ 120,00", /Cento de mini pizzas/.test(card) && /100 mini pizzas assadas no prato grande/.test(card) && /festas e eventos/.test(card) && /R\$\s*120,00/.test(card) && /o cento/i.test(card), card.replace(/\n/g, " | "));
+  ok("cento sem sabor e sem preço por unidade", !/calabresa|mussarela|presunto|mista|escolha seu sabor|por unidade|\/\s*un/i.test(card), card.replace(/\n/g, " | "));
+  await page.locator("[data-cento-mais]").click();
+  ok("cento: quantidade 1", (await page.locator("[data-cento-qtd]").innerText()).trim() === "1");
+  ok("cento entra no pedido", /1 cento/.test(await page.locator("[data-pedido-rotulo]").innerText()));
+  await page.locator("[data-abre-checkout]:visible").first().click();
+  const resumo = await page.locator("[data-checkout-itens]").innerText();
+  ok("checkout lista o cento", /Cento de mini pizzas \(100 un\., assadas\)/.test(resumo) && /120,00/.test(resumo) && !/sabor/i.test(resumo), resumo.replace(/\n/g, " | "));
+  await page.locator("[data-checkout-para='receber']").click();
+  await page.locator('input[name="modo-receber"][value="delivery"]').check();
+  await page.locator("[data-checkout-para='dados']").click();
+  await page.fill("#nome-delivery", "Maria Clara");
+  await page.fill("#end-rua", "Rua Grande Cidade");
+  await page.fill("#end-bairro", "Compensa");
+  const totais = await page.locator("[data-bloco='delivery'] [data-checkout-totais]").innerText();
+  ok("entrega: total dos produtos R$ 120,00 e taxa a combinar", /Total dos produtos/.test(totais) && /120,00/.test(totais) && /Taxa de entrega: a combinar/.test(totais), totais.replace(/\n/g, " | "));
+  const href = await page.locator("[data-bloco='delivery'] [data-checkout-wa]").getAttribute("data-wa-url");
+  const msg = decodeURIComponent((href || "").split("text=")[1] || "").replace(/\u00a0/g, " ");
+  ok("mensagem só a linha do cento", /1× Cento de mini pizzas \(100 un\., assadas\) — R\$ ?120,00/.test(msg) && !/sabor/i.test(msg) && !/calabresa/i.test(msg), msg.replace(/\n/g, " | "));
+  await ctx.close();
+}
+
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "pt-BR" });
+  const page = await ctx.newPage();
   await page.goto(BASE + "pedir/", { waitUntil: "networkidle" });
   ok("pedir: logo oficial", await page.locator('img[alt="Mestre Forno"]').count() === 1);
   ok("pedir: botão do site", (await page.getByRole("link", { name: "Fazer pedido pelo site" }).getAttribute("href")).includes("#cardapio"));

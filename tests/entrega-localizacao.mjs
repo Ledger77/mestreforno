@@ -97,7 +97,7 @@ for (const [vw, vh] of [[390, 844], [1280, 800]]) {
   await page.fill("#nome-delivery", "Gabriel");
   const msg = decodeURIComponent((await page.locator("[data-bloco='delivery'] [data-checkout-wa]").getAttribute("data-wa-url") || "").split("text=")[1] || "");
   ok(`${vw}: mapa com o ponto da localização`, /Localização atual no mapa/.test(msg) && /-3\.105495,-60\.058641/.test(msg), msg.replace(/\n/g, " | "));
-  ok(`${vw}: total segue só os produtos`, msg.includes(NOTA) && /Total das bandejas: R\$ ?6,00/.test(msg.replace(/\u00a0/g, " ")), msg.replace(/\n/g, " | "));
+  ok(`${vw}: total segue só os produtos`, msg.includes(NOTA) && /Total dos produtos: R\$ ?6,00/.test(msg.replace(/\u00a0/g, " ")), msg.replace(/\n/g, " | "));
   const ov = await page.evaluate(() => ({ W: document.documentElement.clientWidth, sw: document.documentElement.scrollWidth, iw: innerWidth }));
   ok(`${vw}: sem overflow no checkout`, ov.sw <= ov.W && ov.iw === ov.W, JSON.stringify(ov));
   await ctx.close();

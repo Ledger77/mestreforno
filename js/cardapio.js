@@ -65,12 +65,50 @@ function miniPizzaValidar(lote) {
   return { ok: true, formato: lote.formato, sabor: lote.sabor, quantidade: q, passo: passo };
 }
 
+function centoCfg() {
+  return typeof CENTO !== "undefined" && CENTO ? CENTO : { centavos: 12000, quantidadeMaxima: 10, passo: 1, linha: "Cento de mini pizzas (100 un., assadas)" };
+}
+
+function centoValidar(lote) {
+  if (!lote || lote.tipo !== "cento") return { ok: false };
+  var cfg = centoCfg();
+  var max = cfg.quantidadeMaxima || 10;
+  var q = Math.floor(Number(lote.quantidade) || 0);
+  if (q < 1) return { ok: false };
+  if (q > max) q = max;
+  return { ok: true, quantidade: q, passo: cfg.passo || 1 };
+}
+
 function linhasDeLotes(lotes) {
   var linhas = [];
   var subtotal = 0;
   var unit = bandejaCentavos();
   var vistos = {};
+  var centoVisto = null;
   (lotes || []).forEach(function (lote) {
+    if (lote && lote.tipo === "cento") {
+      var c = centoValidar(lote);
+      if (!c.ok) return;
+      var cfg = centoCfg();
+      var precoCento = Number(cfg.centavos) || 12000;
+      if (centoVisto != null) {
+        linhas[centoVisto].qtd = Math.min(linhas[centoVisto].qtd + c.quantidade, cfg.quantidadeMaxima || 10);
+        linhas[centoVisto].linhaCentavos = precoCento * linhas[centoVisto].qtd;
+        return;
+      }
+      centoVisto = linhas.length;
+      linhas.push({
+        id: "cento",
+        nome: cfg.linha || "Cento de mini pizzas (100 un., assadas)",
+        detalhe: "",
+        qtd: c.quantidade,
+        preco: precoRotulo(precoCento),
+        linhaCentavos: precoCento * c.quantidade,
+        passo: c.passo,
+        unidade: "cento",
+      });
+      return;
+    }
     var v = miniPizzaValidar(lote);
     if (!v.ok) return;
     var id = bandejaChave(v.formato, v.sabor);

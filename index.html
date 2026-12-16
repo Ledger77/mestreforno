@@ -380,6 +380,29 @@
               </li>
             </ul>
           </div>
+          <div class="festa" data-festa>
+            <h3 class="festa__titulo">Para festas e eventos</h3>
+            <ul class="menu-grid">
+              <li class="item">
+                <picture>
+                  <source type="image/webp" srcset="assets/foto/cento-600.webp 600w, assets/foto/cento-1200.webp 1200w" sizes="(max-width: 639px) 100vw, 36rem">
+                  <img src="assets/foto/cento-600.jpg" width="1200" height="1200" alt="Prato grande prateado com mini pizzas assadas." loading="lazy" decoding="async">
+                </picture>
+                <div class="item__body">
+                  <div class="item__top"><h3>Cento de mini pizzas <span class="badge">Assada</span></h3></div>
+                  <p>100 mini pizzas assadas no prato grande. Ideal para festas e eventos.</p>
+                  <div class="item__foot">
+                    <p class="price"><span class="sr-only">Preço do cento: </span>R$ 120,00 <span class="price__unidade">o cento</span></p>
+                    <div class="qty">
+                      <button type="button" data-cento-menos aria-label="Tirar um cento de mini pizzas">−</button>
+                      <span data-cento-qtd aria-live="polite">0</span>
+                      <button type="button" data-cento-mais aria-label="Adicionar um cento de mini pizzas">+</button>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
         <div class="cta-row">
           <button type="button" class="btn btn--yellow" data-abre-checkout>Continuar o pedido</button>
           <a class="btn btn--ghost-ink" data-whatsapp href="https://wa.me/5592992795611?text=Ol%C3%A1%2C%20Mestre%20Forno!%20Quero%20fazer%20um%20pedido." target="_blank" rel="noopener noreferrer">
@@ -470,7 +493,7 @@
         <div class="info-grid">
           <article class="panel">
             <h3>Entrega</h3>
-            <p>Entrega em Compensa, Manaus/AM. A taxa é a combinar pelo WhatsApp: varia conforme a localização e o horário. No pedido, o total é só das bandejas. Pagamento somente Pix, pago antes. Você informa o endereço ou usa a localização atual.</p>
+            <p>Entrega em Compensa, Manaus/AM. A taxa é a combinar pelo WhatsApp: varia conforme a localização e o horário. No pedido, o total é só dos produtos. Pagamento somente Pix, pago antes. Você informa o endereço ou usa a localização atual.</p>
           </article>
           <article class="panel">
             <h3>Horário</h3>
@@ -635,7 +658,7 @@
           </label>
           <label class="checkout__opcao">
             <input type="radio" name="modo-receber" value="delivery">
-            <span><strong>Entrega</strong><br>A taxa é a combinar pelo WhatsApp (varia conforme a localização e o horário). O total aqui é só das bandejas.</span>
+            <span><strong>Entrega</strong><br>A taxa é a combinar pelo WhatsApp (varia conforme a localização e o horário). O total aqui é só dos produtos.</span>
           </label>
         </fieldset>
         <p class="erro" data-erro-modo role="alert" hidden></p>

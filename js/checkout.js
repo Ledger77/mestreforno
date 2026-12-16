@@ -470,7 +470,7 @@
       el.textContent = totalTxt;
     });
     var total =
-      "<p class='checkout__total-final'>Total das bandejas: <strong data-total-pagar>" +
+      "<p class='checkout__total-final'>Total dos produtos: <strong data-total-pagar>" +
       escapar(totalTxt) +
       "</strong></p>";
     if (estado.modo !== "delivery") {
@@ -538,7 +538,7 @@
         : "Taxa de entrega: a combinar pelo WhatsApp (varia conforme a localização e o horário)";
       linhas.push(nota);
     }
-    linhas.push("Total das bandejas: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
+    linhas.push("Total dos produtos: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
     var pag = textoPagamentoMensagem();
     if (pag) linhas.push(pag);
     return linhas.join("\n");

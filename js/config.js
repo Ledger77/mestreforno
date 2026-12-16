@@ -155,6 +155,22 @@ const FOTOS_FORMATO = {
   "pre-assada": "isopor",
 };
 
+/*
+  Cento: 100 mini pizzas assadas, só nesse formato, no prato grande.
+  Preço em centavos, sempre pelo cento (12000 = R$ 120,00).
+  Sem sabor e sem preço por unidade.
+*/
+const CENTO = {
+  id: "cento",
+  nome: "Cento de mini pizzas",
+  descricao: "100 mini pizzas assadas no prato grande. Ideal para festas e eventos.",
+  linha: "Cento de mini pizzas (100 un., assadas)",
+  unidades: 100,
+  centavos: 12000,
+  passo: 1,
+  quantidadeMaxima: 10,
+};
+
 const BANDEJA = {
   unidades: 5,
   centavos: 600,
