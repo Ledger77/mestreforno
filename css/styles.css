@@ -1740,3 +1740,36 @@ html:not(.js) .lote__figura[hidden] {
 .footer__email .footer__icone {
   margin-top: 0.15em;
 }
+
+/* Como pedir: vídeo tutorial vertical, abaixo dos passos. */
+.como-pedir-video {
+  margin: 3rem auto 0;
+  max-width: 320px;
+  text-align: center;
+}
+
+.como-pedir-video__legenda {
+  margin: 0 0 0.9rem;
+  font-size: var(--fs-h4);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--yellow);
+}
+
+.como-pedir-video__player {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border: 1px solid var(--carvao-700);
+  border-radius: 18px;
+  background: #000;
+}
+
+@media (min-width: 860px) {
+  .como-pedir-video {
+    margin-top: 4rem;
+    max-width: 340px;
+  }
+}
