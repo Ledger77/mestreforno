@@ -211,7 +211,7 @@
               <li>Sábado e domingo, das 8h às 17h</li>
             </ul>
           </details>
-          <p class="loja-pagamento" data-pagamento-texto>Pagamento: somente Pix, combinado no WhatsApp.</p>
+          <p class="loja-pagamento" data-pagamento-texto>Na entrega, somente Pix, pago antes e combinado no WhatsApp. Na retirada, Pix ou dinheiro.</p>
         </div>
         <div class="cardapio-busca-wrap" hidden>
           <form class="cardapio-busca" data-busca role="search" aria-label="Buscar no cardápio">
@@ -455,14 +455,14 @@
             <span class="step__num">03</span>
             <div>
               <strong>A gente confirma</strong>
-              <p>Conversamos sobre o pedido e o jeito de receber. Em seguida enviamos o Pix pelo WhatsApp.</p>
+              <p>Na entrega o pagamento é somente Pix, pago antes. Na retirada pode ser Pix ou dinheiro. Combinamos no WhatsApp.</p>
             </div>
           </li>
           <li>
             <span class="step__num">04</span>
             <div>
               <strong>Produção depois do pagamento</strong>
-              <p>Com o Pix confirmado, o pedido vai para o forno.</p>
+              <p>Na entrega, o pedido vai para o forno depois do Pix. Na retirada, você paga na hora da busca.</p>
             </div>
           </li>
         </ol>
@@ -470,7 +470,7 @@
         <div class="info-grid">
           <article class="panel">
             <h3>Entrega</h3>
-            <p>Entrega em Compensa, Manaus/AM. A taxa é a combinar pelo WhatsApp: varia conforme a localização e o horário. No pedido, o total é só das bandejas. Você informa o endereço ou usa a localização atual.</p>
+            <p>Entrega em Compensa, Manaus/AM. A taxa é a combinar pelo WhatsApp: varia conforme a localização e o horário. No pedido, o total é só das bandejas. Pagamento somente Pix, pago antes. Você informa o endereço ou usa a localização atual.</p>
           </article>
           <article class="panel">
             <h3>Horário</h3>
@@ -479,7 +479,7 @@
           </article>
           <article class="panel">
             <h3>Retirada</h3>
-            <p>Rua Grande Cidade (antiga Rua Vinte e Cinco de Dezembro), nº 110 (antigo 836), Compensa 2, Manaus/AM. Referência: final da rua, portão marrom de ferro com listras brancas.</p>
+            <p>Rua Grande Cidade (antiga Rua Vinte e Cinco de Dezembro), nº 110 (antigo 836), Compensa 2, Manaus/AM. Referência: final da rua, portão marrom de ferro com listras brancas. Pagamento em Pix ou dinheiro.</p>
             <p><a class="mapa-link" href="https://www.google.com/maps/search/?api=1&query=R.+Vinte+e+Cinco+de+Dezembro,+140+-+Compensa,+Manaus+-+AM,+69035-540" target="_blank" rel="noopener noreferrer">Ver no Google Maps<span class="sr-only"> (abre em nova aba)</span></a></p>
           </article>
         </div>
@@ -675,10 +675,21 @@
             <p data-endereco-retirada></p>
             <p><a class="mapa-link" data-endereco-maps href="https://www.google.com/maps/search/?api=1&query=R.+Vinte+e+Cinco+de+Dezembro,+140+-+Compensa,+Manaus+-+AM,+69035-540" target="_blank" rel="noopener noreferrer">Ver no Google Maps<span class="sr-only"> (abre em nova aba)</span></a></p>
           </div>
+          <fieldset class="checkout__pagamento">
+            <legend>Como vai pagar?</legend>
+            <label class="checkout__opcao">
+              <input type="radio" name="pagamento-retirada" value="pix" checked>
+              <span><strong>Pix</strong></span>
+            </label>
+            <label class="checkout__opcao">
+              <input type="radio" name="pagamento-retirada" value="dinheiro">
+              <span><strong>Dinheiro</strong></span>
+            </label>
+          </fieldset>
           <label class="campo" for="obs-retirada">Observação (opcional)</label>
           <textarea id="obs-retirada" name="observacao" data-observacao rows="3" maxlength="200" placeholder="Ex.: sem cebola"></textarea>
           <div class="checkout__totais" data-checkout-totais></div>
-          <p class="checkout__nota" data-pagamento-texto>Pagamento: somente Pix, combinado no WhatsApp.</p>
+          <p class="checkout__nota">Na retirada, Pix ou dinheiro. O escolhido entra na mensagem.</p>
           <div class="checkout__acoes">
             <p class="checkout__faltando" id="faltando-retirada" data-checkout-faltando role="status" aria-live="polite" hidden></p>
             <div class="checkout__acoes-botoes">
@@ -739,7 +750,7 @@
           <label class="campo" for="obs-delivery">Observação (opcional)</label>
           <textarea id="obs-delivery" name="observacao" data-observacao rows="3" maxlength="200" placeholder="Ex.: sem cebola"></textarea>
           <div class="checkout__totais" data-checkout-totais></div>
-          <p class="checkout__nota" data-pagamento-texto>Pagamento: somente Pix, combinado no WhatsApp.</p>
+          <p class="checkout__nota">Pagamento: somente Pix, pago antes, combinado no WhatsApp.</p>
           <p class="checkout__atribuicao">Busca do endereço a partir da localização: OpenStreetMap (Nominatim e Photon).</p>
 
           <div class="checkout__acoes">

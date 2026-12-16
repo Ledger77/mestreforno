@@ -1,6 +1,7 @@
 /*
   Checkout: resumo do pedido (com +/− e remover), retirada ou
-  entrega, e mensagem do WhatsApp. Não pede Pix.
+  entrega, e mensagem do WhatsApp.
+  Entrega: somente Pix, pago antes. Retirada: Pix ou dinheiro.
   A taxa de entrega não é calculada. O total é só das bandejas.
   Na entrega, a nota TAXA_ENTREGA_NOTA entra na tela e na mensagem.
   "Usar minha localização atual" preenche rua e bairro e põe o
@@ -20,6 +21,7 @@
     bairro: "",
     referencia: "",
     observacao: "",
+    pagamento: "pix",
     resultados: [],
     escolhido: null,
     distancia: null,
@@ -530,7 +532,30 @@
       linhas.push(nota);
     }
     linhas.push("Total: " + textoTotalMsg(dados.subtotal, null, dados.consultar || dados.subtotal == null));
+    var pag = textoPagamentoMensagem();
+    if (pag) linhas.push(pag);
     return linhas.join("\n");
+  }
+
+  /* Dinheiro só na retirada. Na entrega o Pix é a única forma. */
+  function pagamentoEscolhido() {
+    if (estado.modo !== "retirada") return "pix";
+    var marcado = $("input[name='pagamento-retirada']:checked");
+    return marcado && marcado.value === "dinheiro" ? "dinheiro" : "pix";
+  }
+
+  function textoPagamentoMensagem() {
+    var p = typeof PAGAMENTO !== "undefined" ? PAGAMENTO : null;
+    if (estado.modo === "delivery") {
+      return (p && p.entrega) || "Pagamento: somente Pix, pago antes, combinado no WhatsApp.";
+    }
+    if (estado.modo === "retirada") {
+      if (pagamentoEscolhido() === "dinheiro") {
+        return (p && p.retiradaDinheiro) || "Pagamento: dinheiro na retirada.";
+      }
+      return (p && p.retiradaPix) || "Pagamento: Pix na retirada.";
+    }
+    return "";
   }
 
   function podeFinalizar() {
@@ -1181,6 +1206,15 @@
     $$("input[name='modo-receber']").forEach(function (el) {
       el.addEventListener("change", function () {
         estado.modo = el.value;
+        estado.pagamento = pagamentoEscolhido();
+        atualizarLinkWhatsApp();
+      });
+    });
+
+    $$("input[name='pagamento-retirada']").forEach(function (el) {
+      el.addEventListener("change", function () {
+        estado.pagamento = pagamentoEscolhido();
+        atualizarLinkWhatsApp();
       });
     });
   }
@@ -1239,6 +1273,7 @@
         }
         setErro(erro, "");
         estado.modo = escolhido.value;
+        estado.pagamento = pagamentoEscolhido();
         atualizarBlocoDados();
         mostrarPasso("dados");
       });

@@ -65,12 +65,17 @@ const HORARIOS = {
 };
 
 /*
-  Texto único de pagamento, usado no cardápio e no checkout.
-  Por enquanto o pagamento é somente Pix, combinado no WhatsApp.
-  A mensagem do pedido não menciona Pix.
+  Pagamento.
+  Entrega: somente Pix, pago antes, combinado no WhatsApp.
+  Retirada: Pix ou dinheiro. Dinheiro não existe na entrega.
+  texto: frase do cardápio (os dois casos).
+  entrega / retirada: notas do checkout.
 */
 const PAGAMENTO = {
-  texto: "Pagamento: somente Pix, combinado no WhatsApp.",
+  texto: "Na entrega, somente Pix, pago antes e combinado no WhatsApp. Na retirada, Pix ou dinheiro.",
+  entrega: "Pagamento: somente Pix, pago antes, combinado no WhatsApp.",
+  retiradaPix: "Pagamento: Pix na retirada.",
+  retiradaDinheiro: "Pagamento: dinheiro na retirada.",
 };
 
 /*
