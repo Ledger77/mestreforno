@@ -213,7 +213,7 @@
               <li>Segunda, terça, quinta, sexta e sábado, das 10h às 21h</li>
               <li>Quarta e domingo, das 10h às 17h</li>
             </ul>
-            <p class="loja-pagamento" data-pagamento-texto>Na entrega, somente Pix, pago antes e combinado no WhatsApp. Na retirada, Pix ou dinheiro.</p>
+            <p class="loja-pagamento" data-pagamento-texto>Na entrega, Pix (pago antes) ou cartão de crédito. Na retirada, Pix, dinheiro ou cartão de crédito. No cartão, enviamos o link de pagamento pelo WhatsApp.</p>
           </details>
         </div>
         <div class="cardapio-busca-wrap" hidden>
@@ -479,14 +479,14 @@
             <span class="step__num">03</span>
             <div>
               <strong>A gente confirma</strong>
-              <p>Na entrega o pagamento é somente Pix, pago antes. Na retirada pode ser Pix ou dinheiro. Combinamos no WhatsApp.</p>
+              <p>Na entrega o pagamento é Pix, pago antes, ou cartão de crédito. Na retirada pode ser Pix, dinheiro ou cartão de crédito. No cartão, enviamos o link de pagamento pelo WhatsApp, depois que confirmarmos o pedido.</p>
             </div>
           </li>
           <li>
             <span class="step__num">04</span>
             <div>
               <strong>Produção depois do pagamento</strong>
-              <p>Na entrega, o pedido vai para o forno depois do Pix. Na retirada, você paga na hora da busca.</p>
+              <p>Na entrega, o pedido vai para o forno depois do pagamento (Pix ou cartão de crédito). Na retirada, você paga na hora da busca.</p>
             </div>
           </li>
         </ol>
@@ -502,7 +502,7 @@
         <div class="info-grid">
           <article class="panel">
             <h3>Entrega</h3>
-            <p>Entrega em Compensa, Manaus/AM. A taxa é a combinar pelo WhatsApp: varia conforme a localização e o horário. No pedido, o total é só dos produtos. Pagamento somente Pix, pago antes. Você informa o endereço no pedido.</p>
+            <p>Entrega em Compensa, Manaus/AM. A taxa é a combinar pelo WhatsApp: varia conforme a localização e o horário. No pedido, o total é só dos produtos. Pagamento em Pix, pago antes, ou cartão de crédito (link de pagamento pelo WhatsApp). Você informa o endereço no pedido.</p>
           </article>
           <article class="panel">
             <h3>Horário</h3>
@@ -510,7 +510,7 @@
           </article>
           <article class="panel">
             <h3>Retirada</h3>
-            <p>Rua Grande Cidade (antiga Rua Vinte e Cinco de Dezembro), nº 110 (antigo 836), Compensa 2, Manaus/AM. Referência: final da rua, portão marrom de ferro com listras brancas. Pagamento em Pix ou dinheiro.</p>
+            <p>Rua Grande Cidade (antiga Rua Vinte e Cinco de Dezembro), nº 110 (antigo 836), Compensa 2, Manaus/AM. Referência: final da rua, portão marrom de ferro com listras brancas. Pagamento em Pix, dinheiro ou cartão de crédito (link de pagamento pelo WhatsApp).</p>
             <p><a class="mapa-link" href="https://www.google.com/maps/search/?api=1&query=R.+Vinte+e+Cinco+de+Dezembro,+140+-+Compensa,+Manaus+-+AM,+69035-540" target="_blank" rel="noopener noreferrer">Ver no Google Maps<span class="sr-only"> (abre em nova aba)</span></a></p>
           </article>
         </div>
@@ -633,6 +633,10 @@
               <input type="radio" name="pagamento-retirada" value="dinheiro">
               <span><strong>Dinheiro</strong></span>
             </label>
+            <label class="checkout__opcao">
+              <input type="radio" name="pagamento-retirada" value="cartao">
+              <span><strong>Cartão de crédito</strong> (enviamos o link de pagamento pelo WhatsApp)</span>
+            </label>
           </fieldset>
           <label class="campo" for="obs-retirada">Observação (opcional)</label>
           <textarea id="obs-retirada" name="observacao" data-observacao rows="3" maxlength="200"></textarea>
@@ -681,7 +685,17 @@
           <label class="campo" for="obs-delivery">Observação (opcional)</label>
           <textarea id="obs-delivery" name="observacao" data-observacao rows="3" maxlength="200"></textarea>
           <div class="checkout__totais" data-checkout-totais></div>
-          <p class="checkout__nota">Pagamento: somente Pix, pago antes, combinado no WhatsApp.</p>
+          <fieldset class="checkout__pagamento">
+            <legend>Como vai pagar?</legend>
+            <label class="checkout__opcao">
+              <input type="radio" name="pagamento-entrega" value="pix" checked>
+              <span><strong>Pix</strong> (pago antes)</span>
+            </label>
+            <label class="checkout__opcao">
+              <input type="radio" name="pagamento-entrega" value="cartao">
+              <span><strong>Cartão de crédito</strong> (enviamos o link de pagamento pelo WhatsApp)</span>
+            </label>
+          </fieldset>
 
           <div class="checkout__acoes">
             <p class="checkout__faltando" id="faltando-delivery" data-checkout-faltando role="status" aria-live="polite" hidden></p>
