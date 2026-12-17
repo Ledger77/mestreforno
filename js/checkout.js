@@ -1,7 +1,8 @@
 /*
   Checkout: resumo do pedido (com +/− e remover), retirada ou
   entrega, e mensagem do WhatsApp.
-  Entrega: somente Pix, pago antes. Retirada: Pix ou dinheiro.
+  Entrega: Pix, pago antes, ou cartão de crédito. Retirada: Pix, dinheiro
+  ou cartão de crédito. No cartão, enviamos o link de pagamento pelo WhatsApp.
   A taxa de entrega não é calculada. O total é só dos produtos.
   Na entrega, a nota TAXA_ENTREGA_NOTA entra na tela e na mensagem.
   O endereço é digitado. O número da casa é opcional (vazio = S/N)
@@ -406,19 +407,32 @@
     return linhas.join("\n");
   }
 
-  /* Dinheiro só na retirada. Na entrega o Pix é a única forma. */
+  /* Dinheiro só na retirada. Entrega: Pix ou cartão de crédito. */
   function pagamentoEscolhido() {
+    if (estado.modo === "delivery") {
+      var entrega = $("input[name='pagamento-entrega']:checked");
+      return entrega && entrega.value === "cartao" ? "cartao" : "pix";
+    }
     if (estado.modo !== "retirada") return "pix";
     var marcado = $("input[name='pagamento-retirada']:checked");
-    return marcado && marcado.value === "dinheiro" ? "dinheiro" : "pix";
+    if (marcado && marcado.value === "dinheiro") return "dinheiro";
+    if (marcado && marcado.value === "cartao") return "cartao";
+    return "pix";
   }
 
   function textoPagamentoMensagem() {
     var p = typeof PAGAMENTO !== "undefined" ? PAGAMENTO : null;
+    var escolhido = pagamentoEscolhido();
     if (estado.modo === "delivery") {
-      return (p && p.entrega) || "Pagamento: somente Pix, pago antes, combinado no WhatsApp.";
+      if (escolhido === "cartao") {
+        return (p && p.entregaCartao) || "Pagamento: cartão de crédito (enviamos o link de pagamento pelo WhatsApp).";
+      }
+      return (p && p.entrega) || "Pagamento: Pix, pago antes, combinado no WhatsApp.";
     }
     if (estado.modo === "retirada") {
+      if (escolhido === "cartao") {
+        return (p && p.retiradaCartao) || "Pagamento: cartão de crédito na retirada (enviamos o link de pagamento pelo WhatsApp).";
+      }
       if (pagamentoEscolhido() === "dinheiro") {
         return (p && p.retiradaDinheiro) || "Pagamento: dinheiro na retirada.";
       }
@@ -737,7 +751,7 @@
       });
     });
 
-    $$("input[name='pagamento-retirada']").forEach(function (el) {
+    $$("input[name='pagamento-retirada'], input[name='pagamento-entrega']").forEach(function (el) {
       el.addEventListener("change", function () {
         estado.pagamento = pagamentoEscolhido();
         atualizarLinkWhatsApp();

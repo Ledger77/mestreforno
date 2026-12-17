@@ -55,7 +55,7 @@ Hero, aviso do cardápio, como pedir, entrega, horário, retirada, sobre e rodap
 
 ## Pedido, retirada e entrega
 
-Com JavaScript, o visitante escolhe sabor e formato (assada ou pré-assada), a quantidade de bandejas, escolhe retirada ou entrega e abre o WhatsApp com a mensagem pronta. Na entrega o pagamento é somente Pix, pago antes. Na retirada, Pix ou dinheiro (o escolhido entra na mensagem). Entrega e retirada são em Compensa, Manaus/AM.
+Com JavaScript, o visitante escolhe sabor e formato (assada ou pré-assada), a quantidade de bandejas, escolhe retirada ou entrega e abre o WhatsApp com a mensagem pronta. Na entrega o pagamento é Pix, pago antes, ou cartão de crédito. Na retirada, Pix, dinheiro ou cartão de crédito (o escolhido entra na mensagem). No cartão, enviamos o link de pagamento pelo WhatsApp. Entrega e retirada são em Compensa, Manaus/AM.
 
 O endereço da casa fica em `js/config.js` (`RETIRADA`). No delivery, o cliente informa rua, bairro e, se quiser, número e referência. O número é opcional (empresa, estádio e outros locais amplos podem não ter); se ficar em branco, a mensagem do WhatsApp mostra «S/N». O checkout também mostra de onde a entrega sai (esse endereço da casa não entra na mensagem do WhatsApp). Em retirada e entrega há um campo opcional de observação; se preenchido, entra na mensagem como `Observação: …`. O carrinho vale por cerca de 2 horas na mesma visita e é limpo depois de enviar para o WhatsApp; uma visita nova começa vazia. Fora do horário a loja fica marcada como fechada, mas o pedido continua liberado e vai no WhatsApp como encomenda. Os horários ficam em `js/config.js` (`HORARIOS`); enquanto `exemplo` for verdadeiro, o site avisa que são horários de exemplo.
 
