@@ -9,6 +9,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2XGG7E61H6"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-2XGG7E61H6');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Mini pizzas em Compensa, Manaus/AM. Bandeja com 5, um sabor por bandeja, por R$ 6,00. Assada ou pré-assada. Peça pelo WhatsApp.">
   <meta name="theme-color" content="#000000">
@@ -708,5 +710,19 @@
   <script src="js/checkout.js" defer></script>
   <script src="js/busca.js" defer></script>
   <script src="js/horario.js" defer></script>
+  <script>
+  (function(){
+    document.addEventListener("click",function(ev){
+      var el=ev.target && ev.target.closest ? ev.target.closest("[data-checkout-wa]") : null;
+      if(!el) return;
+      var bloqueado=el.getAttribute("aria-disabled")==="true" || el.classList.contains("is-bloqueado");
+      var url=el.getAttribute("data-wa-url") || el.getAttribute("href") || "";
+      if(bloqueado || !url) return;
+      var bloco=el.closest("[data-bloco]");
+      var tipo=bloco ? bloco.getAttribute("data-bloco") : undefined;
+      try{ if(typeof gtag==="function") gtag("event","pedido_whatsapp",{tipo_recebimento:tipo,transport_type:"beacon"}); }catch(e){}
+    },true);
+  })();
+  </script>
 </body>
 </html>
