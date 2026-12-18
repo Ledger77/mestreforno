@@ -2,8 +2,19 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-2XGG7E61H6"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-2XGG7E61H6');</script>
+<!-- Google Analytics (GA4): só carrega no domínio oficial; em testes locais (127.0.0.1, localhost, file://) não envia nada. -->
+<script>
+  window.dataLayer=window.dataLayer||[];
+  function gtag(){dataLayer.push(arguments);}
+  if(location.hostname==="mestreforno.com.br"||location.hostname==="www.mestreforno.com.br"){
+    var ga=document.createElement("script");
+    ga.async=true;
+    ga.src="https://www.googletagmanager.com/gtag/js?id=G-2XGG7E61H6";
+    document.head.appendChild(ga);
+    gtag("js",new Date());
+    gtag("config","G-2XGG7E61H6");
+  }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de Privacidade – Mestre Forno</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
